@@ -7,7 +7,7 @@ A minimal **Next.js App Router** web app created to demonstrate core **Git** and
 npm install
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) for the live demo app, or [http://localhost:3000/slides](http://localhost:3000/slides) for the built-in 10-slide visual keynote presentation (also live at `<your-vercel-url>/slides`).
 
 ---
 

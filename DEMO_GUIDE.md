@@ -2,6 +2,8 @@
 
 Follow this script step-by-step to demonstrate **Git**, **GitHub**, and **Vercel** live using `Salmanisco/git-github-vercel-demo`.
 
+> **Tip:** Start by opening `/slides` (`http://localhost:3000/slides` or `<your-vercel-url>/slides`) to walk students through the 10-slide visual lingo keynote before switching to `/`!
+
 ---
 
 ## Part 1: Tour GitHub (`main`, Commits, Branches, PRs) — 3 min

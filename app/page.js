@@ -42,6 +42,9 @@ export default function HomePage() {
             >
               Inspect Pull Requests
             </a>
+            <a className="btn btn-secondary" href="/slides">
+              Open Keynote Slides
+            </a>
           </div>
         </section>
 
