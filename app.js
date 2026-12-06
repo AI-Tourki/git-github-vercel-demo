@@ -97,6 +97,24 @@ function renderConcepts() {
   });
 }
 
+function renderContributors() {
+  const list = document.getElementById("contributors-list");
+  if (!list || !Array.isArray(window.CONTRIBUTORS)) return;
+
+  list.innerHTML = window.CONTRIBUTORS.map(
+    (person) => `
+      <article class="contributor-card">
+        <div class="contributor-header">
+          <span class="contributor-name">${person.name}</span>
+          <span class="contributor-role">${person.role}</span>
+        </div>
+        <p class="contributor-note">${person.note}</p>
+      </article>
+    `
+  ).join("");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   renderConcepts();
+  renderContributors();
 });
