@@ -26,11 +26,11 @@ git branch -a
 git switch demo/welcome-message
 ```
 
-1. Open `contributors.js` and edit the `note` field (or add a new line).
+1. Open `data/contributors.js` and edit the `note` field (or add a new entry).
 2. Commit and push from your terminal:
    ```bash
    git status
-   git add contributors.js
+   git add data/contributors.js
    git commit -m "demo: live edit during workshop"
    git push
    ```
@@ -57,14 +57,14 @@ git switch demo/welcome-message
 
 1. Explain the **Fork** button at the top-right of the repo:
    - Clicking **Fork** creates `<attendee>/git-github-vercel-demo` under their account.
-   - They edit `contributors.js`, push to their fork, and open a **cross-repo Pull Request** back to `Salmanisco/git-github-vercel-demo`.
+   - They edit `data/contributors.js`, push to their fork, and open a **cross-repo Pull Request** back to `Salmanisco/git-github-vercel-demo`.
 2. Invite an attendee (or use a second account) to fork and open a live PR!
 
 ---
 
 ## Part 5: Connect Vercel to GitHub (Production + PR Previews) — 4 min
 
-1. Open [vercel.com/new](https://vercel.com/new) → click **Import** on `Salmanisco/git-github-vercel-demo` → click **Deploy** (zero config!).
+1. Open [vercel.com/new](https://vercel.com/new) → click **Import** on `Salmanisco/git-github-vercel-demo` → Vercel auto-detects **Next.js** → click **Deploy** (zero config!).
 2. Open the live **Production URL** — this is what's currently on `main` (light mode, Contributors Wall).
 3. Now demonstrate **Preview Deployments**:
    - Switch to `feature/theme-toggle` locally and push a tiny commit (e.g. a comment or tweak) so Vercel triggers a Preview build for **PR #2**:

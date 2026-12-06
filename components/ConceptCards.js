@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 const GIT_CONCEPTS = [
   {
     title: "main Branch",
@@ -57,64 +61,41 @@ const GIT_CONCEPTS = [
   },
 ];
 
-function renderConcepts() {
-  const grid = document.getElementById("concepts-grid");
-  if (!grid) return;
+export default function ConceptCards() {
+  const [copiedCmd, setCopiedCmd] = useState(null);
 
-  grid.innerHTML = GIT_CONCEPTS.map(
-    (item) => `
-      <article class="concept-card">
-        <div class="concept-top">
-          <h3>${item.title}</h3>
-          <span class="concept-tag">${item.tag}</span>
-        </div>
-        <p class="concept-desc">${item.description}</p>
-        <p class="concept-analogy">${item.analogy}</p>
-        <div class="cmd-box">
-          <code>${item.command}</code>
-          <button class="copy-btn" type="button" data-cmd="${item.command}">Copy</button>
-        </div>
-      </article>
-    `
-  ).join("");
-
-  grid.addEventListener("click", async (event) => {
-    const btn = event.target.closest(".copy-btn");
-    if (!btn) return;
-    const cmd = btn.getAttribute("data-cmd");
+  async function handleCopy(cmd) {
     try {
       await navigator.clipboard.writeText(cmd);
-      btn.textContent = "Copied!";
-      setTimeout(() => {
-        btn.textContent = "Copy";
-      }, 1400);
+      setCopiedCmd(cmd);
+      setTimeout(() => setCopiedCmd(null), 1400);
     } catch {
-      btn.textContent = "Copy failed";
-      setTimeout(() => {
-        btn.textContent = "Copy";
-      }, 1400);
+      setCopiedCmd(null);
     }
-  });
+  }
+
+  return (
+    <div className="concepts-grid">
+      {GIT_CONCEPTS.map((item) => (
+        <article key={item.title} className="concept-card">
+          <div className="concept-top">
+            <h3>{item.title}</h3>
+            <span className="concept-tag">{item.tag}</span>
+          </div>
+          <p className="concept-desc">{item.description}</p>
+          <p className="concept-analogy">{item.analogy}</p>
+          <div className="cmd-box">
+            <code>{item.command}</code>
+            <button
+              className="copy-btn"
+              type="button"
+              onClick={() => handleCopy(item.command)}
+            >
+              {copiedCmd === item.command ? "Copied!" : "Copy"}
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
 }
-
-function renderContributors() {
-  const list = document.getElementById("contributors-list");
-  if (!list || !Array.isArray(window.CONTRIBUTORS)) return;
-
-  list.innerHTML = window.CONTRIBUTORS.map(
-    (person) => `
-      <article class="contributor-card">
-        <div class="contributor-header">
-          <span class="contributor-name">${person.name}</span>
-          <span class="contributor-role">${person.role}</span>
-        </div>
-        <p class="contributor-note">${person.note}</p>
-      </article>
-    `
-  ).join("");
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  renderConcepts();
-  renderContributors();
-});

@@ -1,6 +1,13 @@
 # Git, GitHub & Vercel Live Demo
 
-A minimal, zero-build web app created to demonstrate core **Git** and **GitHub** workflows live, plus how **Vercel** connects directly to GitHub for automatic **Production** and **Pull Request Preview** deployments.
+A minimal **Next.js App Router** web app created to demonstrate core **Git** and **GitHub** workflows live, plus how **Vercel** connects directly to GitHub for automatic **Production** and **Pull Request Preview** deployments.
+
+### Run Locally
+```bash
+npm install
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
@@ -44,10 +51,10 @@ Want to practice **Fork → Branch → Commit → Push → Pull Request**?
    ```bash
    git switch -c feat/add-my-name
    ```
-4. Open `contributors.js` and add your name to `window.CONTRIBUTORS`.
+4. Open `data/contributors.js` and add your name to `CONTRIBUTORS`.
 5. Commit and push to your fork:
    ```bash
-   git add contributors.js
+   git add data/contributors.js
    git commit -m "feat: add <your-name> to contributors"
    git push -u origin feat/add-my-name
    ```
@@ -57,11 +64,11 @@ Want to practice **Fork → Branch → Commit → Push → Pull Request**?
 
 ## How to Connect Vercel to This Repo
 
-Because this project is pure static HTML/CSS/JS, Vercel deploys it in seconds with **zero configuration**:
+Because this project uses **Next.js**, Vercel auto-detects everything with **zero configuration**:
 
 1. Go to [vercel.com/new](https://vercel.com/new) and sign in with **GitHub**.
 2. Click **Import** next to `Salmanisco/git-github-vercel-demo`.
-3. Leave all settings at their defaults (**Framework Preset: Other**, Root Directory: `./`) and click **Deploy**.
+3. Leave all settings at their defaults (**Framework Preset: Next.js**) and click **Deploy**.
 4. **Production Deployment (`main`)**: Within ~10 seconds, your live Production URL is ready. Every future merge to `main` automatically redeploys Production.
 5. **Preview Deployments (Pull Requests)**:
    - Open a Pull Request (or push a new commit to **PR #2 `feature/theme-toggle`**).

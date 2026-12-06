@@ -6,7 +6,7 @@
 //   note: "My first Pull Request!",
 // }
 
-window.CONTRIBUTORS = [
+export const CONTRIBUTORS = [
   {
     name: "Salmanisco",
     role: "Repo Creator",
