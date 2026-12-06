@@ -6,32 +6,120 @@ import "./slides.css";
 
 const SLIDE_TITLES = [
   "01 · Ship AI Apps Like a Pro",
-  "02 · Why AI Builders Need Git",
-  "03 · Three Tools, Three Jobs",
-  "04 · Repo & Commits",
-  "05 · Never Break main",
+  "02 · Ask AI & Time-Travel Undo",
+  "03 · Three Tools, One Pipeline",
+  "04 · Repo & Commit Time Machine",
+  "05 · Never Break main (Branches)",
   "06 · Push Up, Pull Down",
   "07 · Pull Request & Merge",
   "08 · Branch vs. Fork",
-  "09 · GitHub → Vercel Magic",
+  "09 · GitHub → Vercel Playground",
   "10 · Let's See It Live",
 ];
 
-const COMMITS = [
-  { id: "C1", msg: "Initial app" },
-  { id: "C2", msg: "Add UI layout" },
-  { id: "C3", msg: "Connect AI API" },
-  { id: "C4", msg: "Fix mobile view" },
-  { id: "C5", msg: "Polish prompts" },
+const COVER_TOOLS = {
+  git: {
+    label: "Git",
+    color: "var(--g-blue)",
+    desc: "Your local time machine — save checkpoints and create safe branches before every AI prompt.",
+  },
+  github: {
+    label: "GitHub",
+    color: "var(--g-purple)",
+    desc: "Your cloud code hub — store repos online, review Pull Requests, and fork starter templates.",
+  },
+  vercel: {
+    label: "Vercel",
+    color: "var(--g-green)",
+    desc: "Your auto-publisher — turns your GitHub repo into live Production & PR Preview URLs in seconds.",
+  },
+};
+
+const COMMIT_HISTORY = [
+  { id: "C1", hash: "4eedc21", msg: "feat: initial Next.js app", detail: "Created app/page.js and base layout." },
+  { id: "C2", hash: "7a3f1c8", msg: "feat: add hero & workflow", detail: "Added the 6-step visual Git pipeline." },
+  { id: "C3", hash: "23aff3f", msg: "feat: add contributors wall", detail: "Added data/contributors.js via PR #1." },
+  { id: "C4", hash: "9c4e2a1", msg: "fix: polish mobile spacing", detail: "Adjusted card grid for smaller screens." },
+  { id: "C5", hash: "d18b4f0", msg: "feat: connect AI chat API", detail: "Wired /api/chat route to stream responses." },
 ];
+
+const CONFETTI_BITS = [
+  { tx: "-52px", ty: "-44px", bg: "#4285f4" },
+  { tx: "54px", ty: "-48px", bg: "#ea4335" },
+  { tx: "-38px", ty: "-64px", bg: "#fbbc04" },
+  { tx: "36px", ty: "-62px", bg: "#34a853" },
+  { tx: "-64px", ty: "-14px", bg: "#8430ce" },
+  { tx: "66px", ty: "-18px", bg: "#4285f4" },
+];
+
+function ConfettiBurst({ show }) {
+  if (!show) return null;
+  return (
+    <>
+      {CONFETTI_BITS.map((b, i) => (
+        <span
+          key={i}
+          className="k-confetti-piece"
+          style={{ "--tx": b.tx, "--ty": b.ty, background: b.bg }}
+        />
+      ))}
+    </>
+  );
+}
 
 export default function SlidesPage() {
   const [current, setCurrent] = useState(0);
+  const [dir, setDir] = useState("next");
   const [overviewOpen, setOverviewOpen] = useState(false);
+
+  // Slide 1: Cover pill explorer
+  const [coverTool, setCoverTool] = useState("git");
+
+  // Slide 2: AI Crash & Rollback
+  const [aiStatus, setAiStatus] = useState("clean"); // clean | broken | restored
+
+  // Slide 3: Pipeline Runner
+  const [pipeStage, setPipeStage] = useState(0); // 0 | 1 | 2 | 3
+
+  // Slide 4: Commits & Time-Travel Inspector
   const [commitCount, setCommitCount] = useState(3);
-  const [simState, setSimState] = useState("idle"); // idle | deploying | merged
+  const [selectedCommit, setSelectedCommit] = useState(2);
+
+  // Slide 5: Interactive Branch Builder
+  const [hasBranch, setHasBranch] = useState(false);
+  const [branchCommits, setBranchCommits] = useState(0);
+
+  // Slide 6: Interactive Push & Pull Simulator
+  const [localCommits, setLocalCommits] = useState(["C1", "C2"]);
+  const [remoteCommits, setRemoteCommits] = useState(["C1", "C2"]);
+  const [syncAnim, setSyncAnim] = useState(null); // "push" | "pull" | null
+  const [syncCmd, setSyncCmd] = useState("git status  # Both Laptop and GitHub are synced");
+
+  // Slide 7: Interactive PR & Merge
+  const [prStage, setPrStage] = useState(0); // 0=ready, 1=opened, 2=approved, 3=merged
+
+  // Slide 8: Interactive Branch vs Fork
+  const [demoBranches, setDemoBranches] = useState(1);
+  const [forked, setForked] = useState(false);
+  const [forkCount, setForkCount] = useState(0);
+  const [crossPr, setCrossPr] = useState(false);
+
+  // Slide 9: Interactive Vercel Dual-Browser Playground
+  const [previewDark, setPreviewDark] = useState(false);
+  const [prodDark, setProdDark] = useState(false);
+  const [vercelState, setVercelState] = useState("idle"); // idle | deploying | merged
+
+  // Slide 10: Interactive Checklist & Copy
+  const [checkedAgenda, setCheckedAgenda] = useState({});
+  const [copiedClone, setCopiedClone] = useState(false);
 
   const total = SLIDE_TITLES.length;
+
+  function goTo(idx) {
+    const clamped = Math.max(0, Math.min(total - 1, idx));
+    setDir(clamped >= current ? "next" : "prev");
+    setCurrent(clamped);
+  }
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -45,8 +133,10 @@ export default function SlidesPage() {
       }
       if (overviewOpen) return;
       if (e.key === "ArrowRight") {
+        setDir("next");
         setCurrent((c) => Math.min(total - 1, c + 1));
       } else if (e.key === "ArrowLeft") {
+        setDir("prev");
         setCurrent((c) => Math.max(0, c - 1));
       } else if (
         e.key === " " &&
@@ -54,6 +144,7 @@ export default function SlidesPage() {
         document.activeElement?.tagName !== "A"
       ) {
         e.preventDefault();
+        setDir("next");
         setCurrent((c) => Math.min(total - 1, c + 1));
       }
     }
@@ -61,17 +152,83 @@ export default function SlidesPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [overviewOpen, total]);
 
-  function handleSimulateMerge() {
-    if (simState !== "idle") return;
-    setSimState("deploying");
-    setTimeout(() => {
-      setSimState("merged");
-    }, 850);
+  // Slide 3: Run Full Pipeline
+  function runPipeline() {
+    setPipeStage(1);
+    setTimeout(() => setPipeStage(2), 650);
+    setTimeout(() => setPipeStage(3), 1300);
   }
+
+  // Slide 6: Push & Pull handlers
+  function handleLocalCommit() {
+    const nextNum = Math.max(localCommits.length, remoteCommits.length) + 1;
+    const tag = `C${nextNum}`;
+    setLocalCommits((prev) => [...prev, tag]);
+    setSyncCmd(`git commit -m "feat: add ${tag}"  # Local is ahead of GitHub`);
+  }
+
+  function handlePush() {
+    setSyncAnim("push");
+    setSyncCmd("git push origin main  # Uploading commits to GitHub...");
+    setTimeout(() => {
+      setRemoteCommits([...localCommits]);
+      setSyncCmd("git push origin main  ✓ GitHub is now up to date!");
+      setSyncAnim(null);
+    }, 700);
+  }
+
+  function handleRemoteMerge() {
+    const nextNum = Math.max(localCommits.length, remoteCommits.length) + 1;
+    const tag = `C${nextNum}`;
+    setRemoteCommits((prev) => [...prev, tag]);
+    setSyncCmd(`# Teammate merged ${tag} on GitHub — your laptop is behind!`);
+  }
+
+  function handlePull() {
+    setSyncAnim("pull");
+    setSyncCmd("git pull origin main  # Downloading latest commits...");
+    setTimeout(() => {
+      setLocalCommits([...remoteCommits]);
+      setSyncCmd("git pull origin main  ✓ Laptop is synced with GitHub!");
+      setSyncAnim(null);
+    }, 700);
+  }
+
+  // Slide 9: Vercel Merge
+  function handleVercelMerge() {
+    if (vercelState !== "idle") return;
+    setVercelState("deploying");
+    setTimeout(() => {
+      setVercelState("merged");
+      setProdDark(true);
+    }, 1150);
+  }
+
+  async function handleCopyClone() {
+    const cmd = "gh repo clone Salmanisco/git-github-vercel-demo";
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setCopiedClone(true);
+      setTimeout(() => setCopiedClone(false), 1600);
+    } catch {
+      setCopiedClone(false);
+    }
+  }
+
+  const localAhead = localCommits.length > remoteCommits.length;
+  const localBehind = remoteCommits.length > localCommits.length;
 
   return (
     <div className="keynote-root">
-      {/* Top Progress Bar */}
+      {/* Drifting Google 4-Color Ambient Orbs */}
+      <div className="k-ambient" aria-hidden="true">
+        <div className="k-orb k-orb-1" />
+        <div className="k-orb k-orb-2" />
+        <div className="k-orb k-orb-3" />
+        <div className="k-orb k-orb-4" />
+      </div>
+
+      {/* Google 4-Color Top Progress Bar */}
       <div className="k-progress-track">
         <div
           className="k-progress-fill"
@@ -79,434 +236,801 @@ export default function SlidesPage() {
         />
       </div>
 
-      {/* Active Slide Canvas */}
+      {/* Main Slide Stage */}
       <main className="k-stage">
-        <div key={current} className="k-slide">
+        <div key={current} className={`k-slide ${dir === "next" ? "k-slide-next" : "k-slide-prev"}`}>
+
+          {/* =========================================================
+              SLIDE 1: COVER
+              ========================================================= */}
           {current === 0 && (
             <>
               <div className="k-anim k-d1 k-eyebrow">
-                <span className="k-dot k-pulse" style={{ background: "var(--k-primary)" }} />
-                AI App Development · Live Workshop
+                <span className="k-dot k-pulse" style={{ background: "var(--g-blue)" }} />
+                AI App Development · Interactive Keynote
               </div>
+
               <h1 className="k-anim k-d2 k-h1">
-                Ship AI Apps <span className="k-accent">Like a Pro.</span>
+                Ship AI Apps <span className="k-blue">Like a Pro.</span>
               </h1>
+
               <p className="k-anim k-d3 k-lead">
-                <strong>Git</strong>, <strong>GitHub</strong>, and <strong>Vercel</strong> — the 3
-                tools that turn prompts on your laptop into live apps on the web.
+                Click any tool below to preview its superpower — then press <strong>Start Keynote</strong>.
               </p>
-              <div className="k-anim k-d4 k-pill-row">
-                <span className="k-pill">
-                  <span className="k-dot" style={{ background: "var(--k-primary)" }} /> Git
-                </span>
-                <span style={{ color: "var(--k-muted)", fontWeight: 700 }}>&rarr;</span>
-                <span className="k-pill">
-                  <span className="k-dot" style={{ background: "var(--k-purple)" }} /> GitHub
-                </span>
-                <span style={{ color: "var(--k-muted)", fontWeight: 700 }}>&rarr;</span>
-                <span className="k-pill">
-                  <span className="k-dot" style={{ background: "var(--k-success)" }} /> Vercel
-                </span>
+
+              {/* Interactive Trio Explorer */}
+              <div className="k-anim k-d3 k-btn-row">
+                {Object.entries(COVER_TOOLS).map(([key, item]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setCoverTool(key)}
+                    className={`k-btn ${coverTool === key ? "k-btn-blue" : "k-btn-ghost"}`}
+                    style={
+                      coverTool === key
+                        ? { background: item.color, color: "#ffffff" }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="k-dot"
+                      style={{ background: coverTool === key ? "#ffffff" : item.color }}
+                    />
+                    {item.label}
+                  </button>
+                ))}
               </div>
-              <p className="k-anim k-d4" style={{ fontSize: "0.82rem", color: "var(--k-muted)" }}>
-                Press <strong>Space</strong> or <strong>&rarr;</strong> to begin
-              </p>
+
+              <div
+                key={coverTool}
+                className="k-pop k-card"
+                style={{ maxWidth: 600, padding: "1.1rem 1.5rem", fontSize: "0.95rem", color: "var(--k-muted)" }}
+              >
+                <strong style={{ color: COVER_TOOLS[coverTool].color }}>
+                  {COVER_TOOLS[coverTool].label}:
+                </strong>{" "}
+                {COVER_TOOLS[coverTool].desc}
+              </div>
+
+              <div className="k-anim k-d4 k-btn-row">
+                <button type="button" className="k-btn k-btn-blue" onClick={() => goTo(1)}>
+                  Start Keynote &rarr;
+                </button>
+              </div>
             </>
           )}
 
+          {/* =========================================================
+              SLIDE 2: INTERACTIVE AI CRASH & GIT ROLLBACK
+              ========================================================= */}
           {current === 1 && (
             <>
-              <p className="k-anim k-d1 k-eyebrow">Why This Matters</p>
+              <span className="k-anim k-d1 k-eyebrow">Why Git Exists · Try It Live</span>
               <h2 className="k-anim k-d2 k-h2">
-                AI writes code fast.<br />
-                Sometimes <span className="k-err">too</span> fast.
+                AI writes code fast. Sometimes <span className="k-red">too</span> fast.
               </h2>
+
+              <div className="k-anim k-d2 k-btn-row">
+                <button
+                  type="button"
+                  className="k-btn k-btn-red"
+                  disabled={aiStatus === "broken"}
+                  onClick={() => setAiStatus("broken")}
+                >
+                  Ask AI to Redesign Header
+                </button>
+                <button
+                  type="button"
+                  className="k-btn k-btn-green"
+                  disabled={aiStatus !== "broken"}
+                  onClick={() => setAiStatus("restored")}
+                >
+                  ↺ Roll Back to C3 (Git)
+                </button>
+                <button
+                  type="button"
+                  className="k-btn k-btn-ghost"
+                  onClick={() => setAiStatus("clean")}
+                >
+                  Reset
+                </button>
+              </div>
+
               <div className="k-anim k-d3 k-grid-2">
-                <div className="k-card k-tonal-error" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                {/* Without Git */}
+                <div className={`k-card ${aiStatus === "broken" ? "k-tonal-red k-shake k-card-active-red" : ""}`} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span className="k-err" style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase" }}>Without Git</span>
-                    <span className="k-pill" style={{ padding: "0.2rem 0.7rem", fontSize: "0.75rem" }}>High Risk</span>
+                    <strong className="k-red" style={{ fontSize: "0.82rem", textTransform: "uppercase" }}>Without Git</strong>
+                    <span className="k-pill">{aiStatus === "broken" ? "Broken · No Undo" : "Single Folder"}</span>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", fontFamily: "monospace", fontSize: "0.85rem" }}>
-                    <div style={{ padding: "0.6rem 0.85rem", borderRadius: "12px", background: "var(--k-surface)", border: "1px solid var(--k-border)", color: "var(--k-muted)" }}>app_v1/</div>
-                    <div style={{ padding: "0.6rem 0.85rem", borderRadius: "12px", background: "var(--k-surface)", border: "1px solid var(--k-border)", color: "var(--k-muted)" }}>app_final_v2/</div>
-                    <div style={{ padding: "0.6rem 0.85rem", borderRadius: "12px", background: "var(--k-surface)", border: "1px solid var(--k-error)", color: "var(--k-error)", fontWeight: 700 }}>app_final_AI_BROKE_IT/</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "0.82rem", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+                    <div style={{ padding: "0.55rem 0.8rem", borderRadius: 12, background: "var(--k-content)" }}>app_v1/</div>
+                    <div style={{ padding: "0.55rem 0.8rem", borderRadius: 12, background: "var(--k-content)" }}>app_final_v2/</div>
+                    {aiStatus === "broken" && (
+                      <div className="k-pop" style={{ padding: "0.55rem 0.8rem", borderRadius: 12, background: "var(--g-red-soft)", color: "var(--g-red)", fontWeight: 700 }}>
+                        SyntaxError: Header broken! (Overwrote v2)
+                      </div>
+                    )}
                   </div>
-                  <p style={{ fontSize: "0.9rem", color: "var(--k-muted)" }}>
-                    One bad AI prompt overwrites working code—with no clean undo.
-                  </p>
                 </div>
 
-                <div className="k-card k-tonal-success" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                {/* With Git */}
+                <div className={`k-card ${aiStatus === "restored" ? "k-tonal-green k-card-active-green" : ""}`} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span className="k-ok" style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase" }}>With Git</span>
-                    <span className="k-pill k-ok" style={{ padding: "0.2rem 0.7rem", fontSize: "0.75rem" }}>Undo Anytime</span>
+                    <strong className="k-green" style={{ fontSize: "0.82rem", textTransform: "uppercase" }}>With Git</strong>
+                    <span className="k-pill k-green">
+                      {aiStatus === "clean" && "Working ✓"}
+                      {aiStatus === "broken" && "C4 Broke — Click Roll Back!"}
+                      {aiStatus === "restored" && "Restored to C3 ✓"}
+                    </span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "1.2rem 0" }}>
-                    {["C1", "C2", "C3"].map((id, i) => (
-                      <div key={id} style={{ display: "flex", alignItems: "center", flex: i < 2 ? 1 : "none", gap: "0.5rem" }}>
-                        <div style={{ width: 42, height: 42, borderRadius: "999px", background: i === 2 ? "var(--k-primary)" : "var(--k-success)", color: "var(--k-primary-fg)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.82rem", flexShrink: 0 }}>
-                          {id}
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.9rem 0" }}>
+                    {["C1", "C2", "C3"].map((c, i) => (
+                      <div key={c} style={{ display: "flex", alignItems: "center", flex: i < 2 ? 1 : "none", gap: "0.5rem" }}>
+                        <div style={{ width: 38, height: 38, borderRadius: "999px", background: "var(--g-green)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.78rem" }}>
+                          {c}
                         </div>
-                        {i < 2 && <div style={{ flex: 1, height: 4, borderRadius: 999, background: "var(--k-success)" }} />}
+                        {i < 2 && <div style={{ flex: 1, height: 4, borderRadius: 999, background: "var(--g-green)" }} />}
                       </div>
                     ))}
+                    {aiStatus === "broken" && (
+                      <div className="k-pop" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                        <div style={{ width: 24, height: 4, borderRadius: 999, background: "var(--g-red)" }} />
+                        <div style={{ width: 38, height: 38, borderRadius: "999px", background: "var(--g-red)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.78rem" }}>
+                          C4!
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <p style={{ fontSize: "0.9rem", color: "var(--k-muted)" }}>
-                    Every step is a clean checkpoint. Experiment boldly, roll back in one click.
-                  </p>
                 </div>
               </div>
-              <p className="k-anim k-d4" style={{ color: "var(--k-muted)", fontSize: "0.98rem" }}>
-                Think of Git as your <strong style={{ color: "var(--k-ink)" }}>time machine</strong> before every big AI prompt.
-              </p>
+
+              <div className="k-anim k-d4 k-terminal">
+                <div>
+                  <span className="k-terminal-prompt">$</span>
+                  {aiStatus === "clean" && "git status  # Working tree clean at C3"}
+                  {aiStatus === "broken" && "git diff    # AI broke Header.js — run git restore!"}
+                  {aiStatus === "restored" && "git checkout C3 -- .  # Back to working app in 0.1s!"}
+                </div>
+                <span className="k-terminal-status">{aiStatus.toUpperCase()}</span>
+              </div>
             </>
           )}
 
+          {/* =========================================================
+              SLIDE 3: INTERACTIVE 3-TOOL PIPELINE
+              ========================================================= */}
           {current === 2 && (
             <>
-              <p className="k-anim k-d1 k-eyebrow">The Big Picture</p>
-              <h2 className="k-anim k-d2 k-h2">Three Tools. Three Jobs.</h2>
+              <span className="k-anim k-d1 k-eyebrow">The Big Picture · Interactive Flow</span>
+              <h2 className="k-anim k-d2 k-h2">Three Tools. One Pipeline.</h2>
+
+              <div className="k-anim k-d2 k-btn-row">
+                <button type="button" className="k-btn k-btn-blue" onClick={runPipeline}>
+                  ▶ Run Full Pipeline
+                </button>
+                <button type="button" className="k-btn k-btn-ghost" onClick={() => setPipeStage(0)}>
+                  Reset
+                </button>
+              </div>
+
               <div className="k-anim k-d3 k-grid-3">
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-                  <span className="k-accent" style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>1 · On Your Laptop</span>
-                  <h3 style={{ fontSize: "1.5rem", fontWeight: 800 }}>Git</h3>
-                  <p style={{ fontSize: "0.92rem", color: "var(--k-muted)" }}>
-                    Saves checkpoints and creates safe draft branches right on your machine.
+                <div
+                  onClick={() => setPipeStage(1)}
+                  className={`k-card k-card-interactive ${pipeStage >= 1 ? "k-card-active-blue" : ""}`}
+                  style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="k-blue" style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>1 · Laptop</span>
+                    {pipeStage >= 1 && <span className="k-pop k-pill k-blue">Saved ✓</span>}
+                  </div>
+                  <h3 style={{ fontSize: "1.45rem", fontWeight: 800 }}>Git</h3>
+                  <p style={{ fontSize: "0.88rem", color: "var(--k-muted)" }}>
+                    Tracks checkpoints and creates safe branches locally.
                   </p>
                 </div>
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-                  <span className="k-purp" style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>2 · In The Cloud</span>
-                  <h3 style={{ fontSize: "1.5rem", fontWeight: 800 }}>GitHub</h3>
-                  <p style={{ fontSize: "0.92rem", color: "var(--k-muted)" }}>
-                    Stores your code online, powers Pull Requests &amp; reviews, and lets you fork templates.
+
+                <div
+                  onClick={() => setPipeStage(2)}
+                  className={`k-card k-card-interactive ${pipeStage >= 2 ? "k-card-active-purple" : ""}`}
+                  style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="k-purple" style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>2 · Cloud</span>
+                    {pipeStage >= 2 && <span className="k-pop k-pill k-purple">Pushed ✓</span>}
+                  </div>
+                  <h3 style={{ fontSize: "1.45rem", fontWeight: 800 }}>GitHub</h3>
+                  <p style={{ fontSize: "0.88rem", color: "var(--k-muted)" }}>
+                    Stores your repo online for Pull Requests, merges &amp; forks.
                   </p>
                 </div>
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-                  <span className="k-ok" style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>3 · Live On The Web</span>
-                  <h3 style={{ fontSize: "1.5rem", fontWeight: 800 }}>Vercel</h3>
-                  <p style={{ fontSize: "0.92rem", color: "var(--k-muted)" }}>
-                    Watches your GitHub repo and auto-publishes every update to a live public URL.
+
+                <div
+                  onClick={() => setPipeStage(3)}
+                  className={`k-card k-card-interactive ${pipeStage >= 3 ? "k-card-active-green" : ""}`}
+                  style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="k-green" style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>3 · Live Web</span>
+                    {pipeStage >= 3 && <span className="k-pop k-pill k-green">Live URL ✓</span>}
+                  </div>
+                  <h3 style={{ fontSize: "1.45rem", fontWeight: 800 }}>Vercel</h3>
+                  <p style={{ fontSize: "0.88rem", color: "var(--k-muted)" }}>
+                    Auto-builds every push and gives you a public URL.
                   </p>
                 </div>
               </div>
-              <p className="k-anim k-d4" style={{ color: "var(--k-muted)", fontSize: "0.98rem" }}>
-                Build with <strong style={{ color: "var(--k-ink)" }}>Git</strong> &rarr; Store on{" "}
-                <strong style={{ color: "var(--k-ink)" }}>GitHub</strong> &rarr; Publish automatically with{" "}
-                <strong style={{ color: "var(--k-ink)" }}>Vercel</strong>.
-              </p>
+
+              <div className="k-anim k-d4 k-terminal">
+                <div>
+                  <span className="k-terminal-prompt">$</span>
+                  {pipeStage === 0 && "Click 'Run Full Pipeline' to watch code travel from Laptop → Web"}
+                  {pipeStage === 1 && 'git commit -m "feat: new AI feature"  # 1/3 Saved on laptop'}
+                  {pipeStage === 2 && "git push origin main                  # 2/3 Uploaded to GitHub"}
+                  {pipeStage === 3 && "▲ Vercel deployed https://git-github-vercel-demo.vercel.app  # 3/3 LIVE!"}
+                </div>
+                <span className="k-terminal-status">{pipeStage} / 3</span>
+              </div>
             </>
           )}
 
+          {/* =========================================================
+              SLIDE 4: INTERACTIVE COMMIT & TIME-TRAVEL INSPECTOR
+              ========================================================= */}
           {current === 3 && (
             <>
-              <p className="k-anim k-d1 k-eyebrow">Lingo · Part 1</p>
-              <h2 className="k-anim k-d2 k-h2">Repo &amp; Commits</h2>
-              <p className="k-anim k-d2 k-lead">
-                A <strong>Repo</strong> is your project folder + full history. A <strong>Commit</strong> is one labeled save point.
-              </p>
-              <div className="k-anim k-d3 k-card" style={{ width: "100%", maxWidth: 840, display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+              <span className="k-anim k-d1 k-eyebrow">Lingo · Repo &amp; Commits</span>
+              <h2 className="k-anim k-d2 k-h2">Your Project&apos;s Time Machine</h2>
+
+              <div className="k-anim k-d3 k-card" style={{ width: "100%", maxWidth: 860, display: "flex", flexDirection: "column", gap: "1.25rem" }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
-                  <span style={{ fontFamily: "monospace", fontSize: "0.85rem", color: "var(--k-muted)" }}>
-                    repo: <strong style={{ color: "var(--k-ink)" }}>git-github-vercel-demo</strong>
+                  <span style={{ fontFamily: "monospace", fontSize: "0.84rem", color: "var(--k-muted)" }}>
+                    Click any commit node to inspect it:
                   </span>
                   <div style={{ display: "flex", gap: "0.5rem" }}>
                     <button
                       type="button"
-                      className="k-btn k-btn-primary"
+                      className="k-btn k-btn-blue"
                       disabled={commitCount >= 5}
-                      onClick={() => setCommitCount((c) => Math.min(5, c + 1))}
+                      onClick={() => {
+                        const next = Math.min(5, commitCount + 1);
+                        setCommitCount(next);
+                        setSelectedCommit(next - 1);
+                      }}
                     >
-                      {commitCount >= 5 ? "5 Commits Saved ✓" : "+ Make a Commit"}
+                      {commitCount >= 5 ? "All 5 Commits Saved ✓" : "+ Make a Commit"}
                     </button>
                     <button
                       type="button"
                       className="k-btn k-btn-ghost"
-                      onClick={() => setCommitCount(3)}
+                      onClick={() => {
+                        setCommitCount(3);
+                        setSelectedCommit(2);
+                      }}
                     >
                       Reset
                     </button>
                   </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", overflowX: "auto", padding: "0.75rem 0.25rem" }}>
-                  {COMMITS.slice(0, commitCount).map((c, i) => (
-                    <div key={c.id} style={{ display: "flex", alignItems: "center", flex: i < commitCount - 1 ? 1 : "none", gap: "0.5rem" }}>
-                      <div className="k-pop" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.4rem", flexShrink: 0 }}>
-                        <div style={{ width: 48, height: 48, borderRadius: "999px", background: "var(--k-primary)", color: "var(--k-primary-fg)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.85rem" }}>
-                          {c.id}
-                        </div>
-                        <span style={{ fontSize: "0.78rem", color: "var(--k-muted)", whiteSpace: "nowrap" }}>{c.msg}</span>
+
+                {/* Clickable Timeline */}
+                <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", overflowX: "auto", padding: "0.75rem 0.25rem" }}>
+                  {COMMIT_HISTORY.slice(0, commitCount).map((c, i) => {
+                    const isSel = i === selectedCommit;
+                    return (
+                      <div key={c.id} style={{ display: "flex", alignItems: "center", flex: i < commitCount - 1 ? 1 : "none", gap: "0.45rem" }}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCommit(i)}
+                          className="k-pop"
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: "0.35rem",
+                            background: "transparent",
+                            border: "none",
+                            cursor: "pointer",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 48,
+                              height: 48,
+                              borderRadius: "999px",
+                              background: isSel ? "var(--g-blue)" : "var(--k-content)",
+                              color: isSel ? "#ffffff" : "var(--k-ink)",
+                              border: `2px solid ${isSel ? "var(--g-blue)" : "var(--k-border)"}`,
+                              boxShadow: isSel ? "0 0 0 4px var(--g-blue-soft)" : "none",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontWeight: 800,
+                              fontSize: "0.85rem",
+                              transition: "all 0.2s ease",
+                            }}
+                          >
+                            {c.id}
+                          </div>
+                          <span style={{ fontSize: "0.72rem", fontFamily: "monospace", color: isSel ? "var(--g-blue)" : "var(--k-muted)" }}>
+                            {c.hash}
+                          </span>
+                        </button>
+                        {i < commitCount - 1 && <div style={{ flex: 1, minWidth: 20, height: 4, borderRadius: 999, background: "var(--g-blue)" }} />}
                       </div>
-                      {i < commitCount - 1 && <div style={{ flex: 1, minWidth: 24, height: 4, borderRadius: 999, background: "var(--k-primary)" }} />}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
-              </div>
-              <div className="k-anim k-d4 k-cmd">
-                git commit -m <span className="k-accent">&quot;feat: add AI chat window&quot;</span>
+
+                {/* Snapshot Inspector */}
+                <div key={selectedCommit} className="k-pop" style={{ padding: "0.95rem 1.2rem", borderRadius: 16, background: "var(--k-content)", border: "1px solid var(--k-border)", textAlign: "left", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem" }}>
+                  <div>
+                    <strong className="k-blue" style={{ fontFamily: "monospace", fontSize: "0.85rem" }}>
+                      {COMMIT_HISTORY[selectedCommit].id} ({COMMIT_HISTORY[selectedCommit].hash})
+                    </strong>
+                    <div style={{ fontWeight: 700, marginTop: "0.15rem" }}>{COMMIT_HISTORY[selectedCommit].msg}</div>
+                    <div style={{ fontSize: "0.84rem", color: "var(--k-muted)" }}>{COMMIT_HISTORY[selectedCommit].detail}</div>
+                  </div>
+                  <span className="k-pill k-blue" style={{ alignSelf: "center" }}>
+                    {selectedCommit === commitCount - 1 ? "HEAD (Latest)" : "Past Checkpoint"}
+                  </span>
+                </div>
               </div>
             </>
           )}
 
+          {/* =========================================================
+              SLIDE 5: INTERACTIVE BRANCH BUILDER
+              ========================================================= */}
           {current === 4 && (
             <>
-              <p className="k-anim k-d1 k-eyebrow">Lingo · Part 2</p>
+              <span className="k-anim k-d1 k-eyebrow">Lingo · main &amp; Branches</span>
               <h2 className="k-anim k-d2 k-h2">
                 Never break <code>main</code>.
               </h2>
-              <p className="k-anim k-d2 k-lead">
-                <code>main</code> is what real users see. A <strong>Branch</strong> is your safe sandbox for testing new ideas.
-              </p>
-              <div className="k-anim k-d3 k-card" style={{ width: "100%", maxWidth: 860, overflowX: "auto" }}>
-                <svg viewBox="0 0 760 220" style={{ width: "100%", minWidth: 580, height: "auto" }} role="img" aria-label="main branch vs feature branch diagram">
-                  <line x1="60" y1="74" x2="540" y2="74" stroke="var(--k-primary)" strokeWidth="5" strokeLinecap="round" className="k-draw" />
-                  <circle cx="90" cy="74" r="14" fill="var(--k-primary)" />
-                  <text x="90" y="78" textAnchor="middle" fill="var(--k-primary-fg)" fontSize="12" fontWeight="700">C1</text>
-                  <circle cx="230" cy="74" r="14" fill="var(--k-primary)" />
-                  <text x="230" y="78" textAnchor="middle" fill="var(--k-primary-fg)" fontSize="12" fontWeight="700">C2</text>
-                  <circle cx="430" cy="74" r="14" fill="var(--k-primary)" />
-                  <text x="430" y="78" textAnchor="middle" fill="var(--k-primary-fg)" fontSize="12" fontWeight="700">C3</text>
-                  <text x="90" y="46" fill="var(--k-primary)" fontSize="13" fontWeight="700">main branch (Live)</text>
 
-                  <rect x="556" y="48" width="176" height="52" rx="14" fill="var(--k-content)" stroke="var(--k-success)" strokeWidth="2.5" />
-                  <circle cx="580" cy="74" r="6" fill="var(--k-success)" className="k-pulse" />
-                  <text x="598" y="70" fill="var(--k-success)" fontSize="13" fontWeight="700">Vercel Production</text>
-                  <text x="598" y="88" fill="var(--k-muted)" fontSize="12">Always working</text>
-
-                  <path d="M 244 74 C 295 74, 305 162, 370 162 L 540 162" fill="none" stroke="var(--k-purple)" strokeWidth="4.5" strokeLinecap="round" className="k-draw-slow" />
-                  <circle cx="410" cy="162" r="14" fill="var(--k-purple)" />
-                  <text x="410" y="166" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">F1</text>
-                  <circle cx="510" cy="162" r="14" fill="var(--k-purple)" />
-                  <text x="510" y="166" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">F2</text>
-                  <text x="365" y="198" fill="var(--k-purple)" fontSize="13" fontWeight="700">feature/theme-toggle (Safe Sandbox)</text>
-                </svg>
-              </div>
-              <div className="k-anim k-d4 k-cmd">
-                git switch -c <span className="k-purp">feature/theme-toggle</span>
-              </div>
-            </>
-          )}
-
-          {current === 5 && (
-            <>
-              <p className="k-anim k-d1 k-eyebrow">Lingo · Part 3</p>
-              <h2 className="k-anim k-d2 k-h2">Push up. Pull down.</h2>
-              <p className="k-anim k-d2 k-lead">How your laptop and GitHub stay in sync.</p>
-              <div className="k-anim k-d3 k-grid-2">
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "1rem" }}>
-                  <span className="k-eyebrow">Upload to Cloud</span>
-                  <svg viewBox="0 0 260 150" style={{ width: "100%", maxWidth: 250, height: "auto" }} aria-hidden="true">
-                    <rect x="65" y="10" width="130" height="36" rx="10" fill="var(--k-content)" stroke="var(--k-primary)" strokeWidth="2" />
-                    <text x="130" y="33" textAnchor="middle" fill="var(--k-ink)" fontSize="13" fontWeight="700">GitHub (Cloud)</text>
-                    <line x1="130" y1="104" x2="130" y2="54" stroke="var(--k-primary)" strokeWidth="3.5" className="k-flow-up" />
-                    <polygon points="130,48 122,60 138,60" fill="var(--k-primary)" />
-                    <rect x="65" y="106" width="130" height="36" rx="10" fill="var(--k-content)" stroke="var(--k-border)" strokeWidth="2" />
-                    <text x="130" y="129" textAnchor="middle" fill="var(--k-muted)" fontSize="13" fontWeight="700">Your Laptop</text>
-                  </svg>
-                  <h3 style={{ fontSize: "1.5rem", fontWeight: 800 }}>Push</h3>
-                  <p style={{ fontSize: "0.9rem", color: "var(--k-muted)" }}>Send your local commits up to GitHub.</p>
-                  <span className="k-cmd">git push</span>
-                </div>
-
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "1rem" }}>
-                  <span className="k-eyebrow k-eyebrow-success">Download &amp; Sync</span>
-                  <svg viewBox="0 0 260 150" style={{ width: "100%", maxWidth: 250, height: "auto" }} aria-hidden="true">
-                    <rect x="65" y="10" width="130" height="36" rx="10" fill="var(--k-content)" stroke="var(--k-border)" strokeWidth="2" />
-                    <text x="130" y="33" textAnchor="middle" fill="var(--k-muted)" fontSize="13" fontWeight="700">GitHub (Cloud)</text>
-                    <line x1="130" y1="48" x2="130" y2="98" stroke="var(--k-success)" strokeWidth="3.5" className="k-flow-down" />
-                    <polygon points="130,104 122,92 138,92" fill="var(--k-success)" />
-                    <rect x="65" y="106" width="130" height="36" rx="10" fill="var(--k-content)" stroke="var(--k-success)" strokeWidth="2" />
-                    <text x="130" y="129" textAnchor="middle" fill="var(--k-ink)" fontSize="13" fontWeight="700">Your Laptop</text>
-                  </svg>
-                  <h3 style={{ fontSize: "1.5rem", fontWeight: 800 }}>Pull</h3>
-                  <p style={{ fontSize: "0.9rem", color: "var(--k-muted)" }}>Download GitHub&apos;s latest changes to your laptop.</p>
-                  <span className="k-cmd">git pull origin main</span>
-                </div>
-              </div>
-            </>
-          )}
-
-          {current === 6 && (
-            <>
-              <p className="k-anim k-d1 k-eyebrow">Lingo · Part 4</p>
-              <h2 className="k-anim k-d2 k-h2">Review before you ship.</h2>
-              <div className="k-anim k-d3 k-grid-2">
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-                    <span className="k-pill k-warn k-tonal-warning" style={{ padding: "0.25rem 0.75rem", fontSize: "0.78rem" }}>Open PR #2</span>
-                    <span style={{ fontFamily: "monospace", fontSize: "0.78rem", color: "var(--k-muted)" }}>feature/theme-toggle &rarr; main</span>
-                  </div>
-                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}>feat: add dark/light theme toggle</h3>
-                  <div style={{ padding: "0.85rem", borderRadius: "14px", background: "var(--k-content)", border: "1px solid var(--k-border)", fontFamily: "monospace", fontSize: "0.78rem", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-                    <div className="k-err">- &lt;div className=&quot;header-actions&quot; /&gt;</div>
-                    <div className="k-ok">+ &lt;ThemeToggle /&gt;</div>
-                    <div className="k-ok">+ [data-theme=&quot;dark&quot;] &#123; ... &#125;</div>
-                  </div>
-                  <p style={{ fontSize: "0.85rem", color: "var(--k-muted)" }}>
-                    <strong>Pull Request (PR)</strong> = <em>&quot;Check my green/red diff before it joins <code>main</code>.&quot;</em>
-                  </p>
-                </div>
-
-                <div className="k-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "0.9rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span className="k-pill k-ok k-tonal-success" style={{ padding: "0.25rem 0.75rem", fontSize: "0.78rem" }}>Merge</span>
-                    <span style={{ fontSize: "0.8rem", color: "var(--k-muted)" }}>Approved &rarr; Live</span>
-                  </div>
-                  <svg viewBox="0 0 340 120" style={{ width: "100%", height: "auto" }} aria-hidden="true">
-                    <line x1="20" y1="36" x2="310" y2="36" stroke="var(--k-primary)" strokeWidth="4" strokeLinecap="round" className="k-draw" />
-                    <path d="M 60 92 L 185 92 C 225 92, 232 36, 266 36" fill="none" stroke="var(--k-success)" strokeWidth="4" strokeLinecap="round" className="k-draw-slow" />
-                    <circle cx="120" cy="92" r="10" fill="var(--k-purple)" />
-                    <circle cx="266" cy="36" r="13" fill="var(--k-success)" />
-                    <text x="266" y="40" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">M</text>
-                    <text x="20" y="22" fill="var(--k-primary)" fontSize="12" fontWeight="700">main</text>
-                    <text x="60" y="114" fill="var(--k-purple)" fontSize="12" fontWeight="700">feature/theme-toggle</text>
-                  </svg>
-                  <p style={{ fontSize: "0.85rem", color: "var(--k-muted)" }}>
-                    <strong>Merge</strong> = Combining your approved branch cleanly back into <code>main</code>.
-                  </p>
-                </div>
-              </div>
-            </>
-          )}
-
-          {current === 7 && (
-            <>
-              <p className="k-anim k-d1 k-eyebrow">The #1 Confusion, Solved</p>
-              <h2 className="k-anim k-d2 k-h2">Branch vs. Fork</h2>
-              <div className="k-anim k-d3 k-grid-2">
-                <div className="k-card k-tonal-primary" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <h3 className="k-accent" style={{ fontSize: "1.45rem", fontWeight: 800 }}>Branch</h3>
-                    <span className="k-pill" style={{ padding: "0.2rem 0.75rem", fontSize: "0.75rem" }}>Same Repo</span>
-                  </div>
-                  <svg viewBox="0 0 320 84" style={{ width: "100%", height: "auto" }} aria-hidden="true">
-                    <rect x="4" y="6" width="312" height="72" rx="14" fill="var(--k-surface)" stroke="var(--k-border)" />
-                    <text x="18" y="26" fill="var(--k-muted)" fontSize="12" fontWeight="600">Your Project Repo</text>
-                    <line x1="20" y1="48" x2="296" y2="48" stroke="var(--k-primary)" strokeWidth="3.5" className="k-draw" />
-                    <path d="M 110 48 C 138 48, 145 64, 180 64 L 265 64" fill="none" stroke="var(--k-purple)" strokeWidth="3.5" className="k-draw-slow" />
-                    <text x="255" y="40" fill="var(--k-primary)" fontSize="12" fontWeight="700">main</text>
-                    <text x="270" y="68" fill="var(--k-purple)" fontSize="12" fontWeight="700">feat</text>
-                  </svg>
-                  <p style={{ fontSize: "0.9rem", color: "var(--k-muted)" }}>
-                    A parallel draft <strong>inside your own or your team&apos;s repo</strong>.
-                  </p>
-                </div>
-
-                <div className="k-card k-tonal-warning" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <h3 className="k-warn" style={{ fontSize: "1.45rem", fontWeight: 800 }}>Fork</h3>
-                    <span className="k-pill" style={{ padding: "0.2rem 0.75rem", fontSize: "0.75rem" }}>Copy Another Repo</span>
-                  </div>
-                  <svg viewBox="0 0 320 84" style={{ width: "100%", height: "auto" }} aria-hidden="true">
-                    <rect x="4" y="12" width="124" height="60" rx="14" fill="var(--k-surface)" stroke="var(--k-border)" />
-                    <text x="66" y="37" textAnchor="middle" fill="var(--k-muted)" fontSize="12" fontWeight="600">Someone Else</text>
-                    <text x="66" y="56" textAnchor="middle" fill="var(--k-ink)" fontSize="12" fontWeight="700">Original Repo</text>
-                    <line x1="134" y1="42" x2="180" y2="42" stroke="var(--k-warning)" strokeWidth="3" />
-                    <polygon points="186,42 176,36 176,48" fill="var(--k-warning)" />
-                    <rect x="192" y="12" width="124" height="60" rx="14" fill="var(--k-surface)" stroke="var(--k-warning)" strokeWidth="2" />
-                    <text x="254" y="37" textAnchor="middle" fill="var(--k-warning)" fontSize="12" fontWeight="600">Your Account</text>
-                    <text x="254" y="56" textAnchor="middle" fill="var(--k-ink)" fontSize="12" fontWeight="700">Your Own Copy</text>
-                  </svg>
-                  <p style={{ fontSize: "0.9rem", color: "var(--k-muted)" }}>
-                    Copies <strong>someone else&apos;s repo</strong> into your account (AI templates, open source, class demos).
-                  </p>
-                </div>
-              </div>
-              <p className="k-anim k-d4" style={{ color: "var(--k-muted)", fontSize: "0.95rem" }}>
-                Today, anyone in this room can <strong style={{ color: "var(--k-ink)" }}>Fork</strong> our demo repo in 1 click.
-              </p>
-            </>
-          )}
-
-          {current === 8 && (
-            <>
-              <p className="k-anim k-d1 k-eyebrow k-eyebrow-success">The Payoff · GitHub &rarr; Vercel</p>
-              <h2 className="k-anim k-d2 k-h2">One merge. Live worldwide.</h2>
-              <div className="k-anim k-d3 k-grid-2">
-                <div className="k-browser">
-                  <div className="k-browser-bar">
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <span className="k-dot" style={{ background: "var(--k-error)" }} />
-                      <span className="k-dot" style={{ background: "var(--k-warning)" }} />
-                      <span className="k-dot" style={{ background: "var(--k-success)" }} />
-                    </div>
-                    <span style={{ fontFamily: "monospace", color: "var(--k-muted)" }}>git-github-vercel-demo.vercel.app</span>
-                    <span className="k-ok" style={{ fontWeight: 700 }}>PROD</span>
-                  </div>
-                  <div className="k-deploy-track">
-                    <div className={`k-deploy-bar ${simState !== "idle" ? "running" : ""}`} />
-                  </div>
-                  <div style={{ padding: "1.4rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                      <strong>Production (<code>main</code>)</strong>
-                      <span
-                        className="k-pill"
-                        style={{
-                          padding: "0.2rem 0.7rem",
-                          fontSize: "0.75rem",
-                          background: simState === "merged" ? "var(--k-primary)" : "var(--k-content)",
-                          color: simState === "merged" ? "var(--k-primary-fg)" : "var(--k-ink)",
-                        }}
-                      >
-                        {simState === "merged" ? "Dark Mode LIVE · v1.2" : "Light Mode · v1.1"}
-                      </span>
-                    </div>
-                    <p style={{ fontSize: "0.88rem", color: "var(--k-muted)" }}>
-                      {simState === "merged" ? (
-                        <><strong className="k-ok">Auto-Deployed!</strong> PR #2 is now live on Production for every user.</>
-                      ) : (
-                        <>Serving <code>main</code> (includes Merged PR #1: Contributors Wall).</>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="k-browser">
-                  <div className="k-browser-bar">
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <span className="k-dot" style={{ background: "var(--k-error)" }} />
-                      <span className="k-dot" style={{ background: "var(--k-warning)" }} />
-                      <span className="k-dot" style={{ background: "var(--k-success)" }} />
-                    </div>
-                    <span style={{ fontFamily: "monospace", color: "var(--k-muted)" }}>...pr-2-theme-toggle.vercel.app</span>
-                    <span className={simState === "merged" ? "k-ok" : "k-warn"} style={{ fontWeight: 700 }}>
-                      {simState === "merged" ? "MERGED" : "PREVIEW"}
-                    </span>
-                  </div>
-                  <div className="k-deploy-track" />
-                  <div style={{ padding: "1.4rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                      <strong>Open PR #2 Preview</strong>
-                      <span className="k-pill" style={{ padding: "0.2rem 0.7rem", fontSize: "0.75rem", background: "var(--k-primary)", color: "var(--k-primary-fg)" }}>
-                        Dark Mode Toggle
-                      </span>
-                    </div>
-                    <p style={{ fontSize: "0.88rem", color: "var(--k-muted)" }}>
-                      {simState === "merged"
-                        ? "PR #2 merged into main cleanly."
-                        : "Temporary live URL built automatically for feature/theme-toggle."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="k-anim k-d4" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+              <div className="k-anim k-d2 k-btn-row">
                 <button
                   type="button"
-                  className="k-btn k-btn-primary"
-                  disabled={simState !== "idle"}
-                  onClick={handleSimulateMerge}
+                  className="k-btn k-btn-purple"
+                  disabled={hasBranch}
+                  onClick={() => setHasBranch(true)}
                 >
-                  {simState === "idle"
-                    ? "Simulate Merge PR #2 → main"
-                    : simState === "deploying"
-                    ? "Deploying to Production..."
-                    : "Merged & Deployed ✓"}
+                  Create Branch (feature/dark-mode)
+                </button>
+                <button
+                  type="button"
+                  className="k-btn k-btn-blue"
+                  disabled={!hasBranch || branchCommits >= 3}
+                  onClick={() => setBranchCommits((n) => Math.min(3, n + 1))}
+                >
+                  + Commit on Branch ({branchCommits}/3)
                 </button>
                 <button
                   type="button"
                   className="k-btn k-btn-ghost"
-                  onClick={() => setSimState("idle")}
+                  onClick={() => {
+                    setHasBranch(false);
+                    setBranchCommits(0);
+                  }}
+                >
+                  Reset
+                </button>
+              </div>
+
+              <div className="k-anim k-d3 k-card" style={{ width: "100%", maxWidth: 860, overflowX: "auto" }}>
+                <svg viewBox="0 0 760 215" style={{ width: "100%", minWidth: 580, height: "auto" }} role="img" aria-label="Interactive main vs feature branch diagram">
+                  <line x1="60" y1="68" x2="540" y2="68" stroke="var(--g-blue)" strokeWidth="5" strokeLinecap="round" className="k-draw" />
+                  <circle cx="95" cy="68" r="14" fill="var(--g-blue)" />
+                  <text x="95" y="72" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">C1</text>
+                  <circle cx="220" cy="68" r="14" fill="var(--g-blue)" />
+                  <text x="220" y="72" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">C2</text>
+                  <text x="95" y="40" fill="var(--g-blue)" fontSize="13" fontWeight="700">main (Untouched &amp; Live)</text>
+
+                  <rect x="556" y="42" width="180" height="52" rx="14" fill="var(--k-content)" stroke="var(--g-green)" strokeWidth="2.5" />
+                  <circle cx="580" cy="68" r="6" fill="var(--g-green)" className="k-pulse" />
+                  <text x="598" y="64" fill="var(--g-green)" fontSize="13" fontWeight="700">Vercel Production</text>
+                  <text x="598" y="82" fill="var(--k-muted)" fontSize="12">100% safe for users</text>
+
+                  {hasBranch && (
+                    <g>
+                      <path d="M 234 68 C 280 68, 290 156, 350 156 L 560 156" fill="none" stroke="var(--g-purple)" strokeWidth="4.5" strokeLinecap="round" className="k-draw" />
+                      <text x="350" y="192" fill="var(--g-purple)" fontSize="13" fontWeight="700">feature/dark-mode (Your Safe Sandbox)</text>
+                    </g>
+                  )}
+                  {hasBranch && branchCommits >= 1 && (
+                    <g className="k-pop">
+                      <circle cx="380" cy="156" r="14" fill="var(--g-purple)" />
+                      <text x="380" y="160" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">F1</text>
+                    </g>
+                  )}
+                  {hasBranch && branchCommits >= 2 && (
+                    <g className="k-pop">
+                      <circle cx="460" cy="156" r="14" fill="var(--g-purple)" />
+                      <text x="460" y="160" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">F2</text>
+                    </g>
+                  )}
+                  {hasBranch && branchCommits >= 3 && (
+                    <g className="k-pop">
+                      <circle cx="540" cy="156" r="14" fill="var(--g-purple)" />
+                      <text x="540" y="160" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">F3</text>
+                    </g>
+                  )}
+                </svg>
+              </div>
+
+              <div className="k-anim k-d4 k-terminal">
+                <div>
+                  <span className="k-terminal-prompt">$</span>
+                  {!hasBranch && "git branch  # Currently on * main"}
+                  {hasBranch && branchCommits === 0 && "git switch -c feature/dark-mode  # Branched safely off main!"}
+                  {hasBranch && branchCommits > 0 && `git commit -m "feat: dark mode step ${branchCommits}"  # main is still untouched!`}
+                </div>
+                <span className="k-terminal-status">{hasBranch ? "feature/dark-mode" : "main"}</span>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 6: INTERACTIVE PUSH & PULL SIMULATOR
+              ========================================================= */}
+          {current === 5 && (
+            <>
+              <span className="k-anim k-d1 k-eyebrow">Lingo · Push &amp; Pull</span>
+              <h2 className="k-anim k-d2 k-h2">Push up. Pull down.</h2>
+
+              <div className="k-anim k-d2 k-btn-row">
+                <button type="button" className="k-btn k-btn-ghost" onClick={handleLocalCommit} disabled={syncAnim !== null}>
+                  + Commit Locally
+                </button>
+                <button type="button" className="k-btn k-btn-blue" onClick={handlePush} disabled={!localAhead || syncAnim !== null}>
+                  ⬆ Push (git push)
+                </button>
+                <button type="button" className="k-btn k-btn-ghost" onClick={handleRemoteMerge} disabled={syncAnim !== null}>
+                  + Teammate Merges on GitHub
+                </button>
+                <button type="button" className="k-btn k-btn-green" onClick={handlePull} disabled={!localBehind || syncAnim !== null}>
+                  ⬇ Pull (git pull)
+                </button>
+              </div>
+
+              <div className="k-anim k-d3" style={{ width: "100%", maxWidth: 780, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {/* GitHub Cloud Box */}
+                <div className={`k-card ${syncAnim === "push" ? "k-card-active-blue" : ""}`} style={{ padding: "1.15rem 1.5rem", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+                  <div style={{ textAlign: "left" }}>
+                    <strong className="k-purple">GitHub (Cloud)</strong>
+                    <div style={{ fontSize: "0.78rem", color: "var(--k-muted)" }}>origin/main</div>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+                    {remoteCommits.map((c) => (
+                      <span key={c} className="k-pop k-pill k-tonal-purple k-purple">{c}</span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Animated Packet Lane */}
+                <div style={{ height: 48, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+                  <div style={{ width: 3, height: "100%", background: "var(--k-border)", borderRadius: 999 }} />
+                  {syncAnim === "push" && (
+                    <span className="k-packet-up k-pill k-btn-blue" style={{ position: "absolute" }}>
+                      ⬆ Pushing commits...
+                    </span>
+                  )}
+                  {syncAnim === "pull" && (
+                    <span className="k-packet-down k-pill k-btn-green" style={{ position: "absolute" }}>
+                      ⬇ Pulling commits...
+                    </span>
+                  )}
+                  {!syncAnim && (
+                    <span className="k-pill" style={{ position: "absolute", fontSize: "0.74rem" }}>
+                      {localAhead ? "Local ahead — click Push ⬆" : localBehind ? "Laptop behind — click Pull ⬇" : "In Sync ✓"}
+                    </span>
+                  )}
+                </div>
+
+                {/* Your Laptop Box */}
+                <div className={`k-card ${syncAnim === "pull" ? "k-card-active-green" : ""}`} style={{ padding: "1.15rem 1.5rem", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+                  <div style={{ textAlign: "left" }}>
+                    <strong className="k-blue">Your Laptop (Local Git)</strong>
+                    <div style={{ fontSize: "0.78rem", color: "var(--k-muted)" }}>main</div>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+                    {localCommits.map((c) => (
+                      <span key={c} className="k-pop k-pill k-tonal-blue k-blue">{c}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="k-anim k-d4 k-terminal">
+                <div>
+                  <span className="k-terminal-prompt">$</span>
+                  {syncCmd}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 7: INTERACTIVE PULL REQUEST & MERGE
+              ========================================================= */}
+          {current === 6 && (
+            <>
+              <span className="k-anim k-d1 k-eyebrow">Lingo · Pull Request &amp; Merge</span>
+              <h2 className="k-anim k-d2 k-h2">Review before you ship.</h2>
+
+              <div className="k-anim k-d2 k-btn-row">
+                <button type="button" className="k-btn k-btn-blue" disabled={prStage >= 1} onClick={() => setPrStage(1)}>
+                  1. Open Pull Request
+                </button>
+                <button type="button" className="k-btn k-btn-green" disabled={prStage !== 1} onClick={() => setPrStage(2)}>
+                  2. Approve Review ✓
+                </button>
+                <span className="k-confetti-wrap">
+                  <button type="button" className="k-btn k-btn-purple" disabled={prStage !== 2} onClick={() => setPrStage(3)}>
+                    3. Merge into main
+                  </button>
+                  <ConfettiBurst show={prStage === 3} />
+                </span>
+                <button type="button" className="k-btn k-btn-ghost" onClick={() => setPrStage(0)}>
+                  Reset
+                </button>
+              </div>
+
+              <div className="k-anim k-d3 k-grid-2">
+                {/* PR Card */}
+                <div className={`k-card ${prStage === 3 ? "k-card-active-purple" : ""}`} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+                    <span className={`k-pill ${prStage === 3 ? "k-tonal-purple k-purple" : prStage >= 1 ? "k-tonal-yellow k-yellow" : ""}`}>
+                      {prStage === 0 && "Draft Branch"}
+                      {prStage === 1 && "OPEN · PR #2"}
+                      {prStage === 2 && "APPROVED · PR #2 ✓"}
+                      {prStage === 3 && "MERGED · PR #2"}
+                    </span>
+                    <span style={{ fontFamily: "monospace", fontSize: "0.75rem", color: "var(--k-muted)" }}>feature/theme-toggle &rarr; main</span>
+                  </div>
+                  <h3 style={{ fontSize: "1.1rem", fontWeight: 800 }}>feat: add dark/light theme toggle</h3>
+                  {prStage >= 1 ? (
+                    <div className="k-pop" style={{ padding: "0.8rem", borderRadius: 14, background: "var(--k-content)", fontFamily: "monospace", fontSize: "0.78rem", display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+                      <div className="k-red">- &lt;div className=&quot;header-actions&quot; /&gt;</div>
+                      <div className="k-green">+ &lt;ThemeToggle /&gt;</div>
+                      <div className="k-green">+ [data-theme=&quot;dark&quot;] &#123; ... &#125;</div>
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: "0.86rem", color: "var(--k-muted)" }}>
+                      Click <strong>1. Open Pull Request</strong> to inspect the green/red code diff.
+                    </p>
+                  )}
+                </div>
+
+                {/* Merge Graph */}
+                <div className="k-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "0.75rem" }}>
+                  <strong style={{ fontSize: "0.85rem", color: "var(--k-muted)" }}>Git Branch Graph</strong>
+                  <svg viewBox="0 0 340 120" style={{ width: "100%", height: "auto" }} aria-hidden="true">
+                    <line x1="20" y1="36" x2="310" y2="36" stroke="var(--g-blue)" strokeWidth="4" strokeLinecap="round" />
+                    <path d="M 60 92 L 185 92" fill="none" stroke="var(--g-purple)" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="120" cy="92" r="10" fill="var(--g-purple)" />
+                    {prStage === 3 && (
+                      <g>
+                        <path d="M 185 92 C 225 92, 232 36, 266 36" fill="none" stroke="var(--g-green)" strokeWidth="4.5" strokeLinecap="round" className="k-draw" />
+                        <circle cx="266" cy="36" r="13" fill="var(--g-green)" className="k-pop" />
+                        <text x="266" y="40" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">M</text>
+                      </g>
+                    )}
+                    <text x="20" y="22" fill="var(--g-blue)" fontSize="12" fontWeight="700">main</text>
+                    <text x="60" y="114" fill="var(--g-purple)" fontSize="12" fontWeight="700">feature/theme-toggle</text>
+                  </svg>
+                  <p style={{ fontSize: "0.82rem", color: "var(--k-muted)" }}>
+                    {prStage === 3 ? "Merged cleanly into main!" : "Waiting for review & merge..."}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 8: INTERACTIVE BRANCH VS FORK
+              ========================================================= */}
+          {current === 7 && (
+            <>
+              <span className="k-anim k-d1 k-eyebrow">The #1 Confusion, Solved</span>
+              <h2 className="k-anim k-d2 k-h2">Branch vs. Fork</h2>
+
+              <div className="k-anim k-d3 k-grid-2">
+                {/* Branch Card */}
+                <div className="k-card k-tonal-blue" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <h3 className="k-blue" style={{ fontSize: "1.4rem", fontWeight: 800 }}>Branch</h3>
+                    <span className="k-pill">Same Repo</span>
+                  </div>
+                  <div style={{ padding: "0.85rem", borderRadius: 16, background: "var(--k-surface)", border: "1px solid var(--k-border)", display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                    <div style={{ fontSize: "0.78rem", fontFamily: "monospace", color: "var(--k-muted)" }}>Salmanisco/demo</div>
+                    <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                      <span className="k-pill k-tonal-blue k-blue">main</span>
+                      {demoBranches >= 2 && <span className="k-pop k-pill k-tonal-purple k-purple">feat/dark-mode</span>}
+                      {demoBranches >= 3 && <span className="k-pop k-pill k-tonal-green k-green">feat/ai-chat</span>}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button
+                      type="button"
+                      className="k-btn k-btn-blue"
+                      disabled={demoBranches >= 3}
+                      onClick={() => setDemoBranches((n) => Math.min(3, n + 1))}
+                    >
+                      + New Branch
+                    </button>
+                    <button type="button" className="k-btn k-btn-ghost" onClick={() => setDemoBranches(1)}>
+                      Reset
+                    </button>
+                  </div>
+                </div>
+
+                {/* Fork Card */}
+                <div className="k-card k-tonal-yellow" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <h3 className="k-yellow" style={{ fontSize: "1.4rem", fontWeight: 800 }}>Fork</h3>
+                    <span className="k-pill">Forks: {forkCount}</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <div style={{ flex: 1, minWidth: 120, padding: "0.75rem", borderRadius: 14, background: "var(--k-surface)", border: "1px solid var(--k-border)", fontSize: "0.78rem" }}>
+                      <div style={{ color: "var(--k-muted)" }}>Instructor</div>
+                      <strong>Salmanisco/demo</strong>
+                    </div>
+                    {forked && (
+                      <>
+                        <span className="k-yellow" style={{ fontWeight: 800 }}>&rarr;</span>
+                        <div className="k-pop" style={{ flex: 1, minWidth: 120, padding: "0.75rem", borderRadius: 14, background: "var(--k-surface)", border: "2px solid var(--g-yellow)", fontSize: "0.78rem" }}>
+                          <div className="k-yellow" style={{ fontWeight: 700 }}>Your Account</div>
+                          <strong>Student/demo</strong>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  {crossPr && (
+                    <div className="k-pop k-pill k-tonal-green k-green">
+                      ✓ Cross-Repo PR opened: Student/demo &rarr; Salmanisco/demo
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <span className="k-confetti-wrap">
+                      <button
+                        type="button"
+                        className="k-btn k-btn-blue"
+                        disabled={forked}
+                        onClick={() => {
+                          setForked(true);
+                          setForkCount((c) => c + 1);
+                        }}
+                      >
+                        {forked ? "Forked ✓" : "Fork Repo"}
+                      </button>
+                      <ConfettiBurst show={forked && !crossPr} />
+                    </span>
+                    {forked && !crossPr && (
+                      <button type="button" className="k-btn k-btn-green" onClick={() => setCrossPr(true)}>
+                        Open Cross-Repo PR &rarr;
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="k-btn k-btn-ghost"
+                      onClick={() => {
+                        setForked(false);
+                        setCrossPr(false);
+                      }}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 9: INTERACTIVE VERCEL DUAL-BROWSER PLAYGROUND
+              ========================================================= */}
+          {current === 8 && (
+            <>
+              <span className="k-anim k-d1 k-eyebrow k-eyebrow-green">The Payoff · GitHub &rarr; Vercel</span>
+              <h2 className="k-anim k-d2 k-h2">Test on Preview. Ship to Prod.</h2>
+
+              <div className="k-anim k-d3 k-grid-2">
+                {/* Production Browser */}
+                <div className={`k-browser ${prodDark ? "k-browser-dark" : "k-browser-light"}`}>
+                  <div className="k-browser-bar">
+                    <div style={{ display: "flex", gap: 5 }}>
+                      <span className="k-dot" style={{ background: "#ea4335" }} />
+                      <span className="k-dot" style={{ background: "#fbbc04" }} />
+                      <span className="k-dot" style={{ background: "#34a853" }} />
+                    </div>
+                    <span style={{ fontFamily: "monospace" }}>git-github-vercel-demo.vercel.app</span>
+                    <strong className="k-green">PROD</strong>
+                  </div>
+                  <div className="k-deploy-track">
+                    <div className={`k-deploy-bar ${vercelState !== "idle" ? "running" : ""}`} />
+                  </div>
+                  <div style={{ padding: "1.3rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                      <strong>Production (<code>main</code>)</strong>
+                      {vercelState === "merged" ? (
+                        <button
+                          type="button"
+                          className="k-btn k-btn-blue"
+                          style={{ padding: "0.3rem 0.75rem", fontSize: "0.74rem" }}
+                          onClick={() => setProdDark((d) => !d)}
+                        >
+                          {prodDark ? "Light Mode" : "Dark Mode"}
+                        </button>
+                      ) : (
+                        <span className="k-pill" style={{ fontSize: "0.72rem" }}>No Dark Mode Yet</span>
+                      )}
+                    </div>
+                    <p style={{ fontSize: "0.84rem", opacity: 0.78 }}>
+                      {vercelState === "idle" && "Serving main (v1.1). Click Dark Mode in the Preview browser first!"}
+                      {vercelState === "deploying" && "▲ Building Next.js & deploying globally to Vercel Edge..."}
+                      {vercelState === "merged" && "✓ Auto-Deployed! Dark Mode is now live in Production — try toggling it!"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Preview Browser */}
+                <div className={`k-browser ${previewDark ? "k-browser-dark" : "k-browser-light"}`}>
+                  <div className="k-browser-bar">
+                    <div style={{ display: "flex", gap: 5 }}>
+                      <span className="k-dot" style={{ background: "#ea4335" }} />
+                      <span className="k-dot" style={{ background: "#fbbc04" }} />
+                      <span className="k-dot" style={{ background: "#34a853" }} />
+                    </div>
+                    <span style={{ fontFamily: "monospace" }}>...pr-2-theme-toggle.vercel.app</span>
+                    <strong className={vercelState === "merged" ? "k-green" : "k-yellow"}>
+                      {vercelState === "merged" ? "MERGED" : "PREVIEW"}
+                    </strong>
+                  </div>
+                  <div className="k-deploy-track" />
+                  <div style={{ padding: "1.3rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                      <strong>Open PR #2 Preview</strong>
+                      <button
+                        type="button"
+                        className="k-btn k-btn-blue"
+                        style={{ padding: "0.3rem 0.75rem", fontSize: "0.74rem" }}
+                        onClick={() => setPreviewDark((d) => !d)}
+                      >
+                        {previewDark ? "Light Mode" : "Dark Mode"}
+                      </button>
+                    </div>
+                    <p style={{ fontSize: "0.84rem", opacity: 0.78 }}>
+                      Try clicking <strong>Dark Mode</strong> right here! It tests PR #2 safely without touching Production.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="k-anim k-d4 k-btn-row">
+                <span className="k-confetti-wrap">
+                  <button
+                    type="button"
+                    className="k-btn k-btn-green"
+                    disabled={vercelState !== "idle"}
+                    onClick={handleVercelMerge}
+                  >
+                    {vercelState === "idle" && "Merge PR #2 → main (Deploy to Prod)"}
+                    {vercelState === "deploying" && "Deploying to Vercel..."}
+                    {vercelState === "merged" && "Live in Production ✓"}
+                  </button>
+                  <ConfettiBurst show={vercelState === "merged"} />
+                </span>
+                <button
+                  type="button"
+                  className="k-btn k-btn-ghost"
+                  onClick={() => {
+                    setVercelState("idle");
+                    setProdDark(false);
+                    setPreviewDark(false);
+                  }}
                 >
                   Reset
                 </button>
@@ -514,44 +1038,51 @@ export default function SlidesPage() {
             </>
           )}
 
+          {/* =========================================================
+              SLIDE 10: LAUNCHPAD TO LIVE DEMO
+              ========================================================= */}
           {current === 9 && (
             <>
-              <div className="k-anim k-d1 k-eyebrow k-eyebrow-success">
-                <span className="k-dot k-pulse" style={{ background: "var(--k-success)" }} />
+              <div className="k-anim k-d1 k-eyebrow k-eyebrow-green">
+                <span className="k-dot k-pulse" style={{ background: "var(--g-green)" }} />
                 Ready for the Live Demo
               </div>
               <h2 className="k-anim k-d2 k-h1">
-                Let&apos;s see it <span className="k-accent">live.</span>
+                Let&apos;s see it <span className="k-blue">live.</span>
               </h2>
               <div className="k-anim k-d3 k-grid-4">
-                <div className="k-card" style={{ padding: "1.1rem" }}>
-                  <span className="k-accent" style={{ fontSize: "0.75rem", fontWeight: 700 }}>01 · GitHub</span>
-                  <p style={{ fontWeight: 700, marginTop: "0.25rem" }}>Tour the Repo</p>
-                  <p style={{ fontSize: "0.8rem", color: "var(--k-muted)", marginTop: "0.2rem" }}><code>main</code>, branches, PR #1 &amp; #2.</p>
-                </div>
-                <div className="k-card" style={{ padding: "1.1rem" }}>
-                  <span className="k-accent" style={{ fontSize: "0.75rem", fontWeight: 700 }}>02 · Vercel</span>
-                  <p style={{ fontWeight: 700, marginTop: "0.25rem" }}>Import &amp; Deploy</p>
-                  <p style={{ fontSize: "0.8rem", color: "var(--k-muted)", marginTop: "0.2rem" }}>Live Production URL in ~10s.</p>
-                </div>
-                <div className="k-card" style={{ padding: "1.1rem" }}>
-                  <span className="k-accent" style={{ fontSize: "0.75rem", fontWeight: 700 }}>03 · PR #2</span>
-                  <p style={{ fontWeight: 700, marginTop: "0.25rem" }}>Preview &amp; Merge</p>
-                  <p style={{ fontSize: "0.8rem", color: "var(--k-muted)", marginTop: "0.2rem" }}>Ship Dark Mode to Prod.</p>
-                </div>
-                <div className="k-card" style={{ padding: "1.1rem" }}>
-                  <span className="k-accent" style={{ fontSize: "0.75rem", fontWeight: 700 }}>04 · Sync</span>
-                  <p style={{ fontWeight: 700, marginTop: "0.25rem" }}>Pull &amp; Fork</p>
-                  <p style={{ fontSize: "0.8rem", color: "var(--k-muted)", marginTop: "0.2rem" }}><code>git pull</code> locally + Fork.</p>
-                </div>
+                {[
+                  { id: "1", tag: "01 · GitHub", title: "Tour the Repo", desc: "main, branches, PR #1 & #2." },
+                  { id: "2", tag: "02 · Vercel", title: "Import & Deploy", desc: "Live Production URL in ~10s." },
+                  { id: "3", tag: "03 · PR #2", title: "Preview & Merge", desc: "Ship Dark Mode to Prod." },
+                  { id: "4", tag: "04 · Sync", title: "Pull & Fork", desc: "git pull locally + Fork." },
+                ].map((step) => {
+                  const done = !!checkedAgenda[step.id];
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => setCheckedAgenda((p) => ({ ...p, [step.id]: !p[step.id] }))}
+                      className={`k-card k-card-interactive ${done ? "k-tonal-green k-card-active-green" : ""}`}
+                      style={{ padding: "1.1rem", textAlign: "left" }}
+                    >
+                      <span className={done ? "k-green" : "k-blue"} style={{ fontSize: "0.75rem", fontWeight: 700 }}>
+                        {done ? `${step.tag} ✓` : step.tag}
+                      </span>
+                      <p style={{ fontWeight: 700, marginTop: "0.25rem", color: "var(--k-ink)" }}>{step.title}</p>
+                      <p style={{ fontSize: "0.8rem", color: "var(--k-muted)", marginTop: "0.2rem" }}>{step.desc}</p>
+                    </button>
+                  );
+                })}
               </div>
-              <div className="k-anim k-d4" style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "center" }}>
-                <Link href="/" className="k-btn k-btn-primary">
+
+              <div className="k-anim k-d4 k-btn-row">
+                <Link href="/" className="k-btn k-btn-blue">
                   Open Live Demo App &rarr;
                 </Link>
-                <span className="k-cmd">
-                  github.com/<strong className="k-accent">Salmanisco/git-github-vercel-demo</strong>
-                </span>
+                <button type="button" className="k-btn k-btn-ghost" onClick={handleCopyClone}>
+                  {copiedClone ? "Copied Clone Command ✓" : "Copy: gh repo clone Salmanisco/git-github-vercel-demo"}
+                </button>
               </div>
             </>
           )}
@@ -568,7 +1099,7 @@ export default function SlidesPage() {
             type="button"
             className="k-hud-btn"
             disabled={current === 0}
-            onClick={() => setCurrent((c) => Math.max(0, c - 1))}
+            onClick={() => goTo(current - 1)}
             aria-label="Previous slide"
           >
             &larr;
@@ -582,7 +1113,7 @@ export default function SlidesPage() {
                 title={title}
                 aria-label={title}
                 className={`k-dot-btn ${i === current ? "active" : ""}`}
-                onClick={() => setCurrent(i)}
+                onClick={() => goTo(i)}
               />
             ))}
           </div>
@@ -604,7 +1135,7 @@ export default function SlidesPage() {
             type="button"
             className="k-hud-btn k-hud-btn-primary"
             disabled={current === total - 1}
-            onClick={() => setCurrent((c) => Math.min(total - 1, c + 1))}
+            onClick={() => goTo(current + 1)}
             aria-label="Next slide"
           >
             {current === total - 1 ? "Done" : "Next →"}
@@ -618,11 +1149,7 @@ export default function SlidesPage() {
           <div className="k-modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <strong style={{ fontSize: "1rem" }}>Jump to Slide</strong>
-              <button
-                type="button"
-                className="k-hud-btn"
-                onClick={() => setOverviewOpen(false)}
-              >
+              <button type="button" className="k-hud-btn" onClick={() => setOverviewOpen(false)}>
                 Close (Esc)
               </button>
             </div>
@@ -634,7 +1161,7 @@ export default function SlidesPage() {
                   className={`k-hud-btn ${i === current ? "k-hud-btn-primary" : ""}`}
                   style={{ textAlign: "left", padding: "0.65rem 0.9rem", borderRadius: "12px" }}
                   onClick={() => {
-                    setCurrent(i);
+                    goTo(i);
                     setOverviewOpen(false);
                   }}
                 >
