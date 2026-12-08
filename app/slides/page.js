@@ -14,7 +14,10 @@ const SLIDE_TITLES = [
   "07 · Pull Request & Merge",
   "08 · Branch vs. Fork",
   "09 · GitHub → Vercel Playground",
-  "10 · Let's See It Live",
+  "10 · Live Demo 1: Vercel & PR #2",
+  "11 · Class Activity: Add Your Name",
+  "12 · Live Demo 2: Reject 1 & Bulk Merge",
+  "13 · Workshop Wrap-Up",
 ];
 
 const COVER_TOOLS = {
@@ -109,9 +112,9 @@ export default function SlidesPage() {
   const [prodDark, setProdDark] = useState(false);
   const [vercelState, setVercelState] = useState("idle"); // idle | deploying | merged
 
-  // Slide 10: Interactive Checklist & Copy
+  // Slides 10-13: Interactive Checklists & Copy Feedback
   const [checkedAgenda, setCheckedAgenda] = useState({});
-  const [copiedClone, setCopiedClone] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
 
   const total = SLIDE_TITLES.length;
 
@@ -204,14 +207,13 @@ export default function SlidesPage() {
     }, 1150);
   }
 
-  async function handleCopyClone() {
-    const cmd = "gh repo clone Salmanisco/git-github-vercel-demo";
+  async function copyText(key, text) {
     try {
-      await navigator.clipboard.writeText(cmd);
-      setCopiedClone(true);
-      setTimeout(() => setCopiedClone(false), 1600);
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1600);
     } catch {
-      setCopiedClone(false);
+      setCopiedKey(null);
     }
   }
 
@@ -1039,23 +1041,26 @@ export default function SlidesPage() {
           )}
 
           {/* =========================================================
-              SLIDE 10: LAUNCHPAD TO LIVE DEMO
+              SLIDE 10: LIVE DEMO PART 1 — VERCEL & MERGE PR #2
               ========================================================= */}
           {current === 9 && (
             <>
               <div className="k-anim k-d1 k-eyebrow k-eyebrow-green">
                 <span className="k-dot k-pulse" style={{ background: "var(--g-green)" }} />
-                Ready for the Live Demo
+                Live Demo · Part 1
               </div>
               <h2 className="k-anim k-d2 k-h1">
-                Let&apos;s see it <span className="k-blue">live.</span>
+                Let&apos;s see it <span className="k-blue">live on Vercel.</span>
               </h2>
+              <p className="k-anim k-d2 k-lead">
+                Watch <code>main</code> go live on Vercel (no Dark Mode yet) — then merge <strong>PR #2</strong> and watch it update automatically.
+              </p>
               <div className="k-anim k-d3 k-grid-4">
                 {[
-                  { id: "1", tag: "01 · GitHub", title: "Tour the Repo", desc: "main, branches, PR #1 & #2." },
-                  { id: "2", tag: "02 · Vercel", title: "Import & Deploy", desc: "Live Production URL in ~10s." },
-                  { id: "3", tag: "03 · PR #2", title: "Preview & Merge", desc: "Ship Dark Mode to Prod." },
-                  { id: "4", tag: "04 · Sync", title: "Pull & Fork", desc: "git pull locally + Fork." },
+                  { id: "1", tag: "01 · Vercel App", title: "Show Live main", desc: "Open / on Vercel — no Dark Mode yet!" },
+                  { id: "2", tag: "02 · GitHub PR #2", title: "Inspect the Diff", desc: "Open PR #2 (feature/theme-toggle)." },
+                  { id: "3", tag: "03 · Merge PR #2", title: "Ship Dark Mode", desc: "Merge to main → Vercel auto-deploys." },
+                  { id: "4", tag: "04 · Sync Laptop", title: "git pull", desc: "Pull main locally so localhost matches." },
                 ].map((step) => {
                   const done = !!checkedAgenda[step.id];
                   return (
@@ -1078,10 +1083,225 @@ export default function SlidesPage() {
 
               <div className="k-anim k-d4 k-btn-row">
                 <Link href="/" className="k-btn k-btn-blue">
-                  Open Live Demo App &rarr;
+                  Open Live Demo App (/) &rarr;
                 </Link>
-                <button type="button" className="k-btn k-btn-ghost" onClick={handleCopyClone}>
-                  {copiedClone ? "Copied Clone Command ✓" : "Copy: gh repo clone Salmanisco/git-github-vercel-demo"}
+                <a
+                  href="https://github.com/Salmanisco/git-github-vercel-demo/pull/2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="k-btn k-btn-ghost"
+                >
+                  Open PR #2 on GitHub ↗
+                </a>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 11: CLASS ACTIVITY — STUDENT CONTRIBUTOR PR TASK
+              ========================================================= */}
+          {current === 10 && (
+            <>
+              <div className="k-anim k-d1 k-eyebrow">
+                <span className="k-dot k-pulse" style={{ background: "var(--g-blue)" }} />
+                Your Turn · Class Activity
+              </div>
+              <h2 className="k-anim k-d2 k-h2">
+                Add your name to the <span className="k-blue">live website!</span>
+              </h2>
+              <p className="k-anim k-d2 k-lead">
+                Everyone creates their own <code>.json</code> file in <code>contributors/</code> — zero merge conflicts.
+              </p>
+
+              <div className="k-anim k-d3 k-grid-3">
+                <div className="k-card k-tonal-blue" style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                  <span className="k-blue" style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase" }}>Step 1 · Fork &amp; New File</span>
+                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}>Open the 1-Click Link</h3>
+                  <p style={{ fontSize: "0.86rem", color: "var(--k-muted)" }}>
+                    GitHub automatically <strong>forks</strong> the repo into your account and opens a new file inside <code>contributors/</code>.
+                  </p>
+                </div>
+
+                <div className="k-card" style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                  <span className="k-purple" style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase" }}>Step 2 · Name &amp; Paste</span>
+                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}><code>your-name.json</code></h3>
+                  <pre style={{ margin: 0, padding: "0.7rem", borderRadius: 12, background: "var(--k-content)", border: "1px solid var(--k-border)", fontSize: "0.75rem", overflowX: "auto", textAlign: "left" }}>
+{`{
+  "name": "Your Name",
+  "role": "Student",
+  "note": "My first PR!"
+}`}
+                  </pre>
+                </div>
+
+                <div className="k-card k-tonal-green" style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                  <span className="k-green" style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase" }}>Step 3 · Submit PR</span>
+                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}>Open Pull Request</h3>
+                  <p style={{ fontSize: "0.86rem", color: "var(--k-muted)" }}>
+                    Click <strong>Commit changes...</strong> &rarr; <strong>Propose changes</strong> &rarr; <strong>Create pull request</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="k-anim k-d4 k-btn-row">
+                <a
+                  href="https://github.com/Salmanisco/git-github-vercel-demo/new/main/contributors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="k-btn k-btn-blue"
+                >
+                  Open New Contributor Page ↗
+                </a>
+                <button
+                  type="button"
+                  className="k-btn k-btn-ghost"
+                  onClick={() =>
+                    copyText(
+                      "student-link",
+                      "https://github.com/Salmanisco/git-github-vercel-demo/new/main/contributors"
+                    )
+                  }
+                >
+                  {copiedKey === "student-link" ? "Copied Student Link ✓" : "Copy 1-Click Student Link"}
+                </button>
+                <button
+                  type="button"
+                  className="k-btn k-btn-ghost"
+                  onClick={() =>
+                    copyText(
+                      "json-template",
+                      '{\n  "name": "Your Name",\n  "role": "Student",\n  "note": "My first PR!"\n}'
+                    )
+                  }
+                >
+                  {copiedKey === "json-template" ? "Copied JSON ✓" : "Copy JSON Template"}
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 12: LIVE DEMO PART 2 — REJECT ONE & BULK MERGE
+              ========================================================= */}
+          {current === 11 && (
+            <>
+              <div className="k-anim k-d1 k-eyebrow k-eyebrow-green">
+                <span className="k-dot k-pulse" style={{ background: "var(--g-green)" }} />
+                Live Demo · Part 2 — GitHub UI &amp; Antigravity
+              </div>
+              <h2 className="k-anim k-d2 k-h2">
+                Time to review <span className="k-blue">your Pull Requests.</span>
+              </h2>
+              <p className="k-anim k-d2 k-lead">
+                Switching to GitHub UI + Antigravity to review, reject one, bulk merge the rest, and watch Vercel redeploy!
+              </p>
+
+              <div className="k-anim k-d3 k-grid-3">
+                <div className="k-card" style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                  <span className="k-blue" style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase" }}>1 · GitHub UI</span>
+                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}>Show All Open PRs</h3>
+                  <p style={{ fontSize: "0.86rem", color: "var(--k-muted)" }}>
+                    Inspect the live Pull Requests queue on GitHub and click into student submissions.
+                  </p>
+                </div>
+
+                <div className="k-card k-tonal-red" style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                  <span className="k-red" style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase" }}>2 · Code Review Gate</span>
+                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}>Close One PR Live</h3>
+                  <p style={{ fontSize: "0.86rem", color: "var(--k-muted)" }}>
+                    <em>&quot;I don&apos;t like this name — rejecting this PR!&quot;</em> Leave a comment &amp; click <strong>Close pull request</strong>.
+                  </p>
+                </div>
+
+                <div className="k-card k-tonal-green" style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                  <span className="k-green" style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase" }}>3 · Antigravity + Vercel</span>
+                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800 }}>Bulk Merge &amp; Redeploy</h3>
+                  <p style={{ fontSize: "0.86rem", color: "var(--k-muted)" }}>
+                    Tell Antigravity to merge all remaining PRs &rarr; wait ~15s for Vercel &rarr; refresh Contributors Wall!
+                  </p>
+                </div>
+              </div>
+
+              <div className="k-anim k-d4 k-terminal">
+                <div>
+                  <span className="k-terminal-prompt">Antigravity &gt;</span>
+                  Bulk merge all remaining open PRs on Salmanisco/git-github-vercel-demo, then run git pull origin main locally.
+                </div>
+              </div>
+
+              <div className="k-anim k-d4 k-btn-row">
+                <a
+                  href="https://github.com/Salmanisco/git-github-vercel-demo/pulls"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="k-btn k-btn-blue"
+                >
+                  Open GitHub Pull Requests ↗
+                </a>
+                <button
+                  type="button"
+                  className="k-btn k-btn-ghost"
+                  onClick={() =>
+                    copyText(
+                      "bulk-prompt",
+                      "Bulk merge all remaining open PRs on Salmanisco/git-github-vercel-demo, then run git pull origin main locally."
+                    )
+                  }
+                >
+                  {copiedKey === "bulk-prompt" ? "Copied Prompt ✓" : "Copy Antigravity Bulk-Merge Prompt"}
+                </button>
+                <Link href="/#contributors-section" className="k-btn k-btn-green">
+                  Open Contributors Wall &rarr;
+                </Link>
+              </div>
+            </>
+          )}
+
+          {/* =========================================================
+              SLIDE 13: WORKSHOP WRAP-UP
+              ========================================================= */}
+          {current === 12 && (
+            <>
+              <div className="k-anim k-d1 k-eyebrow k-eyebrow-green">
+                <span className="k-dot k-pulse" style={{ background: "var(--g-green)" }} />
+                Workshop Complete
+              </div>
+              <h2 className="k-anim k-d2 k-h1">
+                You just shipped to <span className="k-green">Production.</span>
+              </h2>
+              <p className="k-anim k-d2 k-lead">
+                Every Git &amp; GitHub concept you practiced today powers real AI engineering teams:
+              </p>
+
+              <div className="k-anim k-d3 k-btn-row" style={{ maxWidth: 780 }}>
+                {[
+                  "Repo",
+                  "Clone",
+                  "Fork",
+                  "Branch",
+                  "Commit",
+                  "Push",
+                  "Pull Request",
+                  "Reject / Merge",
+                  "Vercel Deploy",
+                  "Pull",
+                ].map((term) => (
+                  <span key={term} className="k-pill k-tonal-blue k-blue">
+                    ✓ {term}
+                  </span>
+                ))}
+              </div>
+
+              <div className="k-anim k-d4 k-btn-row">
+                <Link href="/#contributors-section" className="k-btn k-btn-blue">
+                  View Live Contributors Wall &rarr;
+                </Link>
+                <button
+                  type="button"
+                  className="k-btn k-btn-ghost"
+                  onClick={() => copyText("clone-cmd", "gh repo clone Salmanisco/git-github-vercel-demo")}
+                >
+                  {copiedKey === "clone-cmd" ? "Copied Clone Command ✓" : "Copy: gh repo clone Salmanisco/git-github-vercel-demo"}
                 </button>
               </div>
             </>
