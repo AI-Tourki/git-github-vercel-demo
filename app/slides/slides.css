@@ -1,26 +1,115 @@
 /* Google Material 3 Expressive Keynote Styles for /slides */
 .keynote-root {
-  --g-blue: #1a73e8;
-  --g-blue-soft: rgba(26, 115, 232, 0.1);
-  --g-red: #ea4335;
-  --g-red-soft: rgba(234, 67, 53, 0.1);
-  --g-yellow: #f9ab00;
-  --g-yellow-ink: #b06000;
-  --g-yellow-soft: rgba(251, 188, 4, 0.14);
-  --g-green: #1e8e3e;
-  --g-green-soft: rgba(30, 142, 62, 0.11);
-  --g-purple: #8430ce;
-  --g-purple-soft: rgba(132, 48, 206, 0.11);
+  --g-blue-light: #1a73e8;
+  --g-blue-dark: #8ab4f8;
+  --g-blue-soft-light: rgba(26, 115, 232, 0.1);
+  --g-blue-soft-dark: rgba(138, 180, 248, 0.14);
+  --g-red-light: #ea4335;
+  --g-red-dark: #f28b82;
+  --g-red-soft-light: rgba(234, 67, 53, 0.1);
+  --g-red-soft-dark: rgba(242, 139, 130, 0.14);
+  --g-yellow-light: #f9ab00;
+  --g-yellow-dark: #fdd663;
+  --g-yellow-ink-light: #b06000;
+  --g-yellow-ink-dark: #fdd663;
+  --g-yellow-soft-light: rgba(251, 188, 4, 0.14);
+  --g-yellow-soft-dark: rgba(253, 214, 99, 0.14);
+  --g-green-light: #1e8e3e;
+  --g-green-dark: #81c995;
+  --g-green-soft-light: rgba(30, 142, 62, 0.11);
+  --g-green-soft-dark: rgba(129, 201, 149, 0.14);
+  --g-purple-light: #8430ce;
+  --g-purple-dark: #c58af9;
+  --g-purple-soft-light: rgba(132, 48, 206, 0.11);
+  --g-purple-soft-dark: rgba(197, 138, 249, 0.14);
 
-  --k-bg: #ffffff;
-  --k-surface: #ffffff;
-  --k-content: #f8f9fa;
-  --k-ink: #202124;
-  --k-muted: #5f6368;
-  --k-border: #e8eaed;
-  --k-primary-fg: #ffffff;
+  --k-bg-light: #ffffff;
+  --k-bg-dark: #0f141e;
+  --k-surface-light: #ffffff;
+  --k-surface-dark: #161d2b;
+  --k-content-light: #f8f9fa;
+  --k-content-dark: #1e2738;
+  --k-ink-light: #202124;
+  --k-ink-dark: #f1f3f4;
+  --k-muted-light: #5f6368;
+  --k-muted-dark: #9aa0a6;
+  --k-border-light: #e8eaed;
+  --k-border-dark: #2c374b;
+  --k-primary-fg-light: #ffffff;
+  --k-primary-fg-dark: #0f141e;
+  --k-hud-bg-light: rgba(255, 255, 255, 0.88);
+  --k-hud-bg-dark: rgba(22, 29, 43, 0.88);
+
+  --g-blue: var(--g-blue-light);
+  --g-blue-soft: var(--g-blue-soft-light);
+  --g-red: var(--g-red-light);
+  --g-red-soft: var(--g-red-soft-light);
+  --g-yellow: var(--g-yellow-light);
+  --g-yellow-ink: var(--g-yellow-ink-light);
+  --g-yellow-soft: var(--g-yellow-soft-light);
+  --g-green: var(--g-green-light);
+  --g-green-soft: var(--g-green-soft-light);
+  --g-purple: var(--g-purple-light);
+  --g-purple-soft: var(--g-purple-soft-light);
+
+  --k-bg: var(--k-bg-light);
+  --k-surface: var(--k-surface-light);
+  --k-content: var(--k-content-light);
+  --k-ink: var(--k-ink-light);
+  --k-muted: var(--k-muted-light);
+  --k-border: var(--k-border-light);
+  --k-primary-fg: var(--k-primary-fg-light);
+  --k-hud-bg: var(--k-hud-bg-light);
   --k-shadow: 0 2px 12px rgba(60, 64, 67, 0.08), 0 1px 2px rgba(60, 64, 67, 0.04);
   --k-shadow-hover: 0 12px 32px rgba(26, 115, 232, 0.12), 0 2px 6px rgba(60, 64, 67, 0.06);
+
+  @media (prefers-color-scheme: dark) {
+    --g-blue: var(--g-blue-dark);
+    --g-blue-soft: var(--g-blue-soft-dark);
+    --g-red: var(--g-red-dark);
+    --g-red-soft: var(--g-red-soft-dark);
+    --g-yellow: var(--g-yellow-dark);
+    --g-yellow-ink: var(--g-yellow-ink-dark);
+    --g-yellow-soft: var(--g-yellow-soft-dark);
+    --g-green: var(--g-green-dark);
+    --g-green-soft: var(--g-green-soft-dark);
+    --g-purple: var(--g-purple-dark);
+    --g-purple-soft: var(--g-purple-soft-dark);
+
+    --k-bg: var(--k-bg-dark);
+    --k-surface: var(--k-surface-dark);
+    --k-content: var(--k-content-dark);
+    --k-ink: var(--k-ink-dark);
+    --k-muted: var(--k-muted-dark);
+    --k-border: var(--k-border-dark);
+    --k-primary-fg: var(--k-primary-fg-dark);
+    --k-hud-bg: var(--k-hud-bg-dark);
+    --k-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    --k-shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --g-blue: light-dark(var(--g-blue-light), var(--g-blue-dark));
+    --g-blue-soft: light-dark(var(--g-blue-soft-light), var(--g-blue-soft-dark));
+    --g-red: light-dark(var(--g-red-light), var(--g-red-dark));
+    --g-red-soft: light-dark(var(--g-red-soft-light), var(--g-red-soft-dark));
+    --g-yellow: light-dark(var(--g-yellow-light), var(--g-yellow-dark));
+    --g-yellow-ink: light-dark(var(--g-yellow-ink-light), var(--g-yellow-ink-dark));
+    --g-yellow-soft: light-dark(var(--g-yellow-soft-light), var(--g-yellow-soft-dark));
+    --g-green: light-dark(var(--g-green-light), var(--g-green-dark));
+    --g-green-soft: light-dark(var(--g-green-soft-light), var(--g-green-soft-dark));
+    --g-purple: light-dark(var(--g-purple-light), var(--g-purple-dark));
+    --g-purple-soft: light-dark(var(--g-purple-soft-light), var(--g-purple-soft-dark));
+
+    --k-bg: light-dark(var(--k-bg-light), var(--k-bg-dark));
+    --k-surface: light-dark(var(--k-surface-light), var(--k-surface-dark));
+    --k-content: light-dark(var(--k-content-light), var(--k-content-dark));
+    --k-ink: light-dark(var(--k-ink-light), var(--k-ink-dark));
+    --k-muted: light-dark(var(--k-muted-light), var(--k-muted-dark));
+    --k-border: light-dark(var(--k-border-light), var(--k-border-dark));
+    --k-primary-fg: light-dark(var(--k-primary-fg-light), var(--k-primary-fg-dark));
+    --k-hud-bg: light-dark(var(--k-hud-bg-light), var(--k-hud-bg-dark));
+  }
 
   position: relative;
   min-height: 100vh;
@@ -31,28 +120,17 @@
   flex-direction: column;
 }
 
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .keynote-root,
 [data-theme="dark"] .keynote-root {
-  --g-blue: #8ab4f8;
-  --g-blue-soft: rgba(138, 180, 248, 0.14);
-  --g-red: #f28b82;
-  --g-red-soft: rgba(242, 139, 130, 0.14);
-  --g-yellow: #fdd663;
-  --g-yellow-ink: #fdd663;
-  --g-yellow-soft: rgba(253, 214, 99, 0.14);
-  --g-green: #81c995;
-  --g-green-soft: rgba(129, 201, 149, 0.14);
-  --g-purple: #c58af9;
-  --g-purple-soft: rgba(197, 138, 249, 0.14);
-
-  --k-bg: #0f141e;
-  --k-surface: #161d2b;
-  --k-content: #1e2738;
-  --k-ink: #f1f3f4;
-  --k-muted: #9aa0a6;
-  --k-border: #2c374b;
-  --k-primary-fg: #0f141e;
+  color-scheme: dark;
   --k-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
   --k-shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .keynote-root {
+  color-scheme: light;
+  --k-shadow: 0 2px 12px rgba(60, 64, 67, 0.08), 0 1px 2px rgba(60, 64, 67, 0.04);
+  --k-shadow-hover: 0 12px 32px rgba(26, 115, 232, 0.12), 0 2px 6px rgba(60, 64, 67, 0.06);
 }
 
 /* Soft Drifting Google 4-Color Ambient Orbs */
@@ -471,7 +549,7 @@
 
 .k-hud {
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--k-hud-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--k-border);
@@ -481,9 +559,6 @@
   align-items: center;
   gap: 0.45rem;
   box-shadow: 0 10px 30px rgba(60, 64, 67, 0.14);
-}
-[data-theme="dark"] .k-hud {
-  background: rgba(22, 29, 43, 0.88);
 }
 
 .k-hud-btn {
