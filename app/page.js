@@ -1,7 +1,8 @@
 import ConceptCards from "../components/ConceptCards";
-import { CONTRIBUTORS } from "../data/contributors";
+import { getContributors } from "../lib/contributors";
 
 export default function HomePage() {
+  const contributors = getContributors();
   return (
     <>
       <header className="site-header">
@@ -105,13 +106,23 @@ export default function HomePage() {
           <div className="section-header">
             <h2 id="contributors-heading">Live Contributors Wall</h2>
             <p>
-              Fork this repo or create a branch, add your name to{" "}
-              <code>data/contributors.js</code>, and open a Pull Request!
+              Fork this repo or add <code>contributors/your-name.json</code> directly
+              on GitHub to open a conflict-free Pull Request!
+            </p>
+            <p style={{ marginTop: "0.75rem" }}>
+              <a
+                className="btn btn-primary"
+                href="https://github.com/Salmanisco/git-github-vercel-demo/new/main/contributors"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Add Your Name (Create PR)
+              </a>
             </p>
           </div>
           <div id="contributors-list" className="contributors-grid">
-            {CONTRIBUTORS.map((person) => (
-              <article key={person.name} className="contributor-card">
+            {contributors.map((person, index) => (
+              <article key={`${person.name}-${index}`} className="contributor-card">
                 <div className="contributor-header">
                   <span className="contributor-name">{person.name}</span>
                   <span className="contributor-role">{person.role}</span>

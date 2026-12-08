@@ -28,11 +28,11 @@ git branch -a
 git switch demo/welcome-message
 ```
 
-1. Open `data/contributors.js` and edit the `note` field (or add a new entry).
+1. Open `contributors/workshop-attendee.json` and edit the `note` field.
 2. Commit and push from your terminal:
    ```bash
    git status
-   git add data/contributors.js
+   git add contributors/workshop-attendee.json
    git commit -m "demo: live edit during workshop"
    git push
    ```
@@ -57,10 +57,20 @@ git switch demo/welcome-message
 
 > **Note:** GitHub does not let you fork your own personal repo into the same personal account. That's why this repo is **Public** — any attendee or second GitHub account can fork it!
 
-1. Explain the **Fork** button at the top-right of the repo:
-   - Clicking **Fork** creates `<attendee>/git-github-vercel-demo` under their account.
-   - They edit `data/contributors.js`, push to their fork, and open a **cross-repo Pull Request** back to `Salmanisco/git-github-vercel-demo`.
-2. Invite an attendee (or use a second account) to fork and open a live PR!
+1. Explain the **Fork** button at the top-right of the repo (or share the 1-click link `https://github.com/Salmanisco/git-github-vercel-demo/new/main/contributors` so GitHub auto-forks for every student!).
+   - Each student creates `contributors/<their-name>.json` and opens a **cross-repo Pull Request** back to `Salmanisco/git-github-vercel-demo`.
+2. Show the live flood of PRs on GitHub's **Pull requests** tab.
+3. **The Funny Rejection:** Pick one PR, say *"I don't like this name — I'm rejecting this PR,"* leave a playful comment, and click **Close pull request** in the GitHub UI.
+4. **Bulk Merge via Antigravity:** Ask Antigravity on your laptop to bulk-merge all remaining open PRs and pull `main`!
+
+---
+
+## Antigravity Live Prompts (Copy & Use on Your Laptop)
+
+1. **Start of class (clone & run from empty folder):**
+   > *"Create a directory called `CODED-AI-Dev` under `~/dev`, clone `Salmanisco/git-github-vercel-demo`, make sure npm/node is installed, run `npm install`, and start the localhost server."*
+2. **After closing the rejected PR in GitHub UI (bulk merge the rest):**
+   > *"Bulk merge all remaining open PRs on `Salmanisco/git-github-vercel-demo` (using `gh pr list --state open --json number --jq '.[].number'` and `gh pr merge <n> --merge`), then run `git pull origin main` locally."*
 
 ---
 

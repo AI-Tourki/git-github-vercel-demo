@@ -37,28 +37,37 @@ Open [http://localhost:3000](http://localhost:3000) for the live demo app, or [h
 
 ---
 
-## How to Fork & Contribute (Try It Yourself!)
+## How to Fork & Contribute (Zero Merge Conflicts!)
 
-Want to practice **Fork → Branch → Commit → Push → Pull Request**?
+Every student adds **their own JSON file** inside [`contributors/`](./contributors) so an entire class can submit Pull Requests at the same time with zero conflicts.
 
+### Option A: 1-Click in GitHub Browser (No Terminal Needed)
+1. Open the [New Contributor File link](https://github.com/Salmanisco/git-github-vercel-demo/new/main/contributors) *(GitHub automatically forks the repo for you!)*.
+2. Name the file **`your-name.json`** (e.g. `sara-ali.json`) and paste:
+   ```json
+   {
+     "name": "Your Name",
+     "role": "Student",
+     "note": "My first Pull Request!"
+   }
+   ```
+3. Click **Commit changes...** → **Propose changes** → **Create pull request**.
+
+### Option B: Via Terminal (Fork → Branch → Push → PR)
 1. Click **Fork** at the top-right of `Salmanisco/git-github-vercel-demo` to create your own copy.
-2. Clone your fork:
+2. Clone your fork and create a branch:
    ```bash
    git clone https://github.com/<your-username>/git-github-vercel-demo.git
    cd git-github-vercel-demo
-   ```
-3. Create a new branch:
-   ```bash
    git switch -c feat/add-my-name
    ```
-4. Open `data/contributors.js` and add your name to `CONTRIBUTORS`.
-5. Commit and push to your fork:
+3. Create `contributors/<your-name>.json` with the JSON template above.
+4. Commit, push, and open a Pull Request back to `Salmanisco/git-github-vercel-demo` (`main`):
    ```bash
-   git add data/contributors.js
+   git add contributors/
    git commit -m "feat: add <your-name> to contributors"
    git push -u origin feat/add-my-name
    ```
-6. Open a **Pull Request** on GitHub from your fork's branch back into `Salmanisco/git-github-vercel-demo` (`main`).
 
 ---
 
