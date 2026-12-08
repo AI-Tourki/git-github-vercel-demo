@@ -1,15 +1,84 @@
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --accent: #2563eb;
-  --accent-soft: #eff6ff;
-  --code-bg: #f1f5f9;
-  --prod-bg: #ecfdf5;
-  --prod-border: #10b981;
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  color-scheme: light dark;
+
+  --bg-light: #f8fafc;
+  --bg-dark: #0b1120;
+  --surface-light: #ffffff;
+  --surface-dark: #111827;
+  --text-light: #0f172a;
+  --text-dark: #f1f5f9;
+  --muted-light: #475569;
+  --muted-dark: #94a3b8;
+  --border-light: #e2e8f0;
+  --border-dark: #1e293b;
+  --accent-light: #2563eb;
+  --accent-dark: #60a5fa;
+  --accent-soft-light: #eff6ff;
+  --accent-soft-dark: #172554;
+  --btn-primary-fg-light: #ffffff;
+  --btn-primary-fg-dark: #0b1120;
+  --code-bg-light: #f1f5f9;
+  --code-bg-dark: #1e293b;
+  --prod-bg-light: #ecfdf5;
+  --prod-bg-dark: #064e3b;
+  --prod-border-light: #10b981;
+  --prod-border-dark: #34d399;
+  --shadow-color-light: rgba(15, 23, 42, 0.06);
+  --shadow-color-dark: rgba(0, 0, 0, 0.45);
+
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --text: var(--text-light);
+  --muted: var(--muted-light);
+  --border: var(--border-light);
+  --accent: var(--accent-light);
+  --accent-soft: var(--accent-soft-light);
+  --btn-primary-fg: var(--btn-primary-fg-light);
+  --code-bg: var(--code-bg-light);
+  --prod-bg: var(--prod-bg-light);
+  --prod-border: var(--prod-border-light);
+  --shadow-color: var(--shadow-color-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --text: var(--text-dark);
+    --muted: var(--muted-dark);
+    --border: var(--border-dark);
+    --accent: var(--accent-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --btn-primary-fg: var(--btn-primary-fg-dark);
+    --code-bg: var(--code-bg-dark);
+    --prod-bg: var(--prod-bg-dark);
+    --prod-border: var(--prod-border-dark);
+    --shadow-color: var(--shadow-color-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --btn-primary-fg: light-dark(var(--btn-primary-fg-light), var(--btn-primary-fg-dark));
+    --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+    --prod-bg: light-dark(var(--prod-bg-light), var(--prod-bg-dark));
+    --prod-border: light-dark(var(--prod-border-light), var(--prod-border-dark));
+    --shadow-color: light-dark(var(--shadow-color-light), var(--shadow-color-dark));
+  }
+
+  --shadow: 0 1px 3px var(--shadow-color);
+  accent-color: var(--accent);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 * {
@@ -84,6 +153,63 @@ body {
   gap: 0.75rem;
 }
 
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-to-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.theme-to-light {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-to-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-to-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-to-dark {
+    display: none;
+  }
+
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-to-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
 /* Hero */
 .hero {
   padding: 3.5rem 0 2.5rem;
@@ -139,7 +265,7 @@ body {
 
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--btn-primary-fg);
 }
 
 .btn-secondary {

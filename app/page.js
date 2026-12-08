@@ -1,4 +1,5 @@
 import ConceptCards from "../components/ConceptCards";
+import ThemeToggle from "../components/ThemeToggle";
 import { getContributors } from "../lib/contributors";
 
 export default function HomePage() {
@@ -12,7 +13,9 @@ export default function HomePage() {
             <span className="brand-title">git-github-vercel-demo</span>
             <span className="badge">Next.js · Branch: main</span>
           </div>
-          <div className="header-actions" />
+          <div className="header-actions">
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
